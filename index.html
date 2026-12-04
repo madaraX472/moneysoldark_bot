@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مشاهدة الإعلانات</title>
+  <title>Money - مشاهدة الإعلانات</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://telemonix.com/sdk/telemonix-ads.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -70,11 +71,11 @@
     <div class="label">رصيدك الحالي</div>
     <div class="balance" id="balance">$0.000</div>
 
-    <button class="ad-btn" id="watch-ad-btn" onclick="watchAd()">
+    <button class="ad-btn" id="watch-ad-btn" onclick="showAd()">
       مشاهدة الإعلان (+$0.005)
     </button>
 
-    <div class="status" id="status-text">جاهز للتجربة</div>
+    <div class="status" id="status-text">جاهز للمشاهدة</div>
   </div>
 
   <script>
@@ -82,11 +83,14 @@
     tg.ready();
     tg.expand();
 
-    const AD_REWARD = 0.005;
-    const AD_DURATION_SECONDS = 5;
+    const ad = TelemonixAds.init({
+      appCode: "APP-F35F1AC9",
+      blockId: "1884008234",
+    });
 
+    const AD_REWARD = 0.005;
     const user = tg.initDataUnsafe?.user;
-    const userKey = "ad_balance_" + (user?.id ? String(user.id) : "guest");
+    const userKey = "telemonix_balance_" + (user?.id ? String(user.id) : "guest");
 
     let balance = parseFloat(localStorage.getItem(userKey) || "0");
     if (Number.isNaN(balance)) balance = 0;
@@ -99,28 +103,32 @@
       balanceEl.innerText = "$" + balance.toFixed(3);
     }
 
-    function watchAd() {
+    async function showAd() {
       btnEl.disabled = true;
-      let secondsLeft = AD_DURATION_SECONDS;
-      statusEl.innerText = "جاري عرض إعلان تجريبي... " + secondsLeft + " ث";
+      statusEl.innerText = "جاري تحميل الإعلان...";
 
-      const timer = setInterval(() => {
-        secondsLeft -= 1;
-        if (secondsLeft > 0) {
-          statusEl.innerText = "جاري عرض إعلان تجريبي... " + secondsLeft + " ث";
-        } else {
-          clearInterval(timer);
+      try {
+        const result = await ad.show();
+
+        if (result && result.completed) {
           balance = Number((balance + AD_REWARD).toFixed(6));
           localStorage.setItem(userKey, String(balance));
           renderBalance();
           statusEl.innerText = "تمت إضافة +$0.005 إلى رصيدك";
-          btnEl.disabled = false;
 
           if (tg.HapticFeedback) {
             tg.HapticFeedback.notificationOccurred("success");
           }
+        } else if (result && result.noAds) {
+          statusEl.innerText = "لا يوجد إعلان متاح حالياً، حاول لاحقاً";
+        } else {
+          statusEl.innerText = "لم يكتمل الإعلان، لم تتم إضافة رصيد";
         }
-      }, 1000);
+      } catch (error) {
+        statusEl.innerText = "تعذر تشغيل الإعلان حالياً";
+      } finally {
+        btnEl.disabled = false;
+      }
     }
 
     renderBalance();
