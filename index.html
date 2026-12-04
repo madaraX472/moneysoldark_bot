@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تطبيقي المصغر</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 40px 20px;
+      background-color: #121212;
+      color: #ffffff;
+    }
+    button {
+      padding: 12px 24px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h2>أهلاً بك في Mini App الجديد</h2>
+  <p id="user-name">جاري التحميل...</p>
+  <button onclick="sayHello()">اضغط هنا</button>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+
+    const user = tg.initDataUnsafe?.user;
+    document.getElementById("user-name").innerText = user
+      ? "مرحباً يا " + user.first_name
+      : "مرحباً بك (افتحه من داخل تيليجرام)";
+
+    function sayHello() {
+      tg.showAlert("الزر يعمل بنجاح!");
+    }
+  </script>
+</body>
+</html>
