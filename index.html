@@ -1,670 +1,129 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Earn Money - Knight of Gold</title>
-    <!-- Telegram SDK -->
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <!-- Adsgram SDK -->
-    <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
-    <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-
-    <style>
-        /* General Reset & Removing Blue Tap Highlight */
-        * { 
-            box-sizing: border-box; 
-            margin: 0; 
-            padding: 0; 
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
-            user-select: none;
-            -webkit-tap-highlight-color: transparent; /* Removed blue tap box */
-        }
-
-        body {
-            background: #0b0e14 url('https://raw.githubusercontent.com/madaraX472/knight-of-gold/main/d9e6f5235474c404892c64ca6e8472e4.jpg') center/cover no-repeat fixed;
-            color: #fff;
-            padding-bottom: 85px;
-            min-height: 100vh;
-        }
-
-        .overlay {
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(11, 14, 20, 0.88);
-            z-index: -1;
-        }
-
-        /* Top Header */
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 16px;
-            background: rgba(18, 24, 38, 0.95);
-            border-bottom: 1px solid rgba(255, 193, 7, 0.2);
-            position: sticky; top: 0; z-index: 10;
-        }
-
-        .user-info { display: flex; align-items: center; gap: 8px; }
-        .user-avatar { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #ffc107; object-fit: cover; }
-        .stats-badge {
-            background: rgba(0, 0, 0, 0.6);
-            border: 1px solid rgba(255, 193, 7, 0.4);
-            border-radius: 20px;
-            padding: 5px 12px;
-            font-size: 12px;
-            font-weight: bold;
-            color: #ffc107;
-            display: inline-flex; align-items: center; gap: 4px;
-        }
-
-        .tab-content { display: none; padding: 16px; }
-        .tab-content.active { display: block; }
-
-        /* Fancy Cards */
-        .card {
-            background: rgba(18, 24, 38, 0.85);
-            border: 1px solid rgba(255, 193, 7, 0.25);
-            border-radius: 18px;
-            padding: 16px;
-            margin-bottom: 14px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
-            backdrop-filter: blur(8px);
-        }
-
-        .card-title { font-size: 14px; font-weight: bold; margin-bottom: 10px; color: #ffc107; display: flex; align-items: center; gap: 6px; }
-
-        /* Round Fancy Buttons */
-        .btn-action {
-            width: 100%;
-            padding: 13px;
-            border-radius: 25px;
-            border: none;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
-            background: linear-gradient(135deg, #ff9800, #ed6c02);
-            color: #fff;
-            margin-top: 6px;
-            box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
-            transition: all 0.2s ease;
-        }
-        .btn-action:active {
-            transform: scale(0.97);
-            background: linear-gradient(135deg, #e67e22, #d35400);
-            box-shadow: 0 0 12px rgba(255, 152, 0, 0.6);
-        }
-        .btn-action:disabled { background: #34495e; color: #7f8c8d; box-shadow: none; cursor: not-allowed; }
-
-        /* Daily Login Grid */
-        .daily-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
-        .daily-box {
-            background: rgba(0, 0, 0, 0.5);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-            padding: 6px 2px;
-            text-align: center;
-            font-size: 10px;
-        }
-        .daily-box.active { border-color: #ffc107; background: rgba(255, 193, 7, 0.25); font-weight: bold; color: #ffc107; }
-        .daily-box.claimed { border-color: #2ecc71; opacity: 0.4; }
-
-        /* Leaderboard Items */
-        .leader-item {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 10px 12px; background: rgba(0, 0, 0, 0.4);
-            border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; margin-bottom: 8px;
-        }
-        .leader-item.user-highlight { background: rgba(255, 193, 7, 0.18); border: 1px solid #ffc107; }
-        .rank-num { font-weight: bold; font-size: 13px; width: 28px; color: #ffc107; }
-        .prize-tag { font-size: 11px; background: rgba(46, 204, 113, 0.2); color: #2ecc71; padding: 2px 8px; border-radius: 10px; border: 1px solid #2ecc71; }
-
-        /* Custom Professional Toast Notification */
-        .toast-notification {
-            position: fixed; top: -60px; left: 50%; transform: translateX(-50%);
-            background: rgba(20, 24, 35, 0.95); border: 1px solid #ffc107; color: #fff;
-            padding: 10px 20px; border-radius: 30px; font-size: 12px; font-weight: bold;
-            box-shadow: 0 0 15px rgba(255, 193, 7, 0.4); z-index: 2000;
-            transition: top 0.4s ease; display: flex; align-items: center; gap: 8px;
-        }
-        .toast-notification.show { top: 20px; }
-
-        /* Tasks Style */
-        .task-item {
-            display: flex; justify-content: space-between; align-items: center;
-            background: rgba(0, 0, 0, 0.4); padding: 12px; border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.1); margin-top: 8px;
-        }
-        .btn-task {
-            padding: 8px 16px; border-radius: 20px; border: none; font-size: 11px; font-weight: bold;
-            background: #ff9800; color: #fff; cursor: pointer;
-        }
-
-        /* Input Fields */
-        .input-field {
-            width: 100%; padding: 12px; background: #0b0e14; border: 1px solid rgba(255, 193, 7, 0.5);
-            border-radius: 12px; color: #fff; margin: 8px 0; outline: none; font-size: 12px;
-        }
-
-        /* Bottom Navbar Styling */
-        .navbar {
-            position: fixed; bottom: 0; left: 0; width: 100%;
-            background: rgba(18, 24, 38, 0.98); display: flex;
-            border-top: 1px solid rgba(255, 193, 7, 0.2); z-index: 100;
-            padding: 6px 12px; gap: 8px;
-        }
-        .nav-item {
-            flex: 1; text-align: center; padding: 10px 0; font-size: 12px; color: #7f8c8d;
-            cursor: pointer; font-weight: 600; border-radius: 14px;
-            transition: all 0.25s ease;
-        }
-        /* Active Tab Orange Glow Effect */
-        .nav-item.active {
-            color: #ff9800;
-            background: rgba(255, 152, 0, 0.15);
-            border: 1px solid rgba(255, 152, 0, 0.3);
-            box-shadow: 0 0 10px rgba(255, 152, 0, 0.2);
-            font-weight: bold;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مشاهدة الإعلانات</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+    }
+    .box {
+      width: 100%;
+      max-width: 380px;
+      background-color: #1e293b;
+      border-radius: 18px;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+    .label {
+      font-size: 15px;
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+    .balance {
+      font-size: 38px;
+      font-weight: bold;
+      color: #22c55e;
+      margin-bottom: 24px;
+      direction: ltr;
+    }
+    .ad-btn {
+      width: 100%;
+      padding: 15px;
+      font-size: 17px;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      background-color: #38bdf8;
+      color: #082f49;
+      cursor: pointer;
+    }
+    .ad-btn:disabled {
+      background-color: #475569;
+      color: #cbd5e1;
+      cursor: not-allowed;
+    }
+    .status {
+      margin-top: 14px;
+      font-size: 14px;
+      min-height: 20px;
+      color: #e2e8f0;
+    }
+  </style>
 </head>
 <body>
-    <div class="overlay"></div>
+  <div class="box">
+    <div class="label">رصيدك الحالي</div>
+    <div class="balance" id="balance">$0.000</div>
 
-    <!-- Toast Notification Container -->
-    <div id="toast" class="toast-notification">
-        <span id="toastIcon">✨</span>
-        <span id="toastMsg">Notification message</span>
-    </div>
+    <button class="ad-btn" id="watch-ad-btn" onclick="watchAd()">
+      مشاهدة الإعلان (+$0.005)
+    </button>
 
-    <!-- Top Header -->
-    <div class="header">
-        <div class="user-info">
-            <img id="uAvatar" class="user-avatar" src="https://telegram.org/img/t_logo.png">
-            <span id="uName" style="font-weight: bold; font-size: 13px;">Loading...</span>
-        </div>
-        <div>
-            <span class="stats-badge" id="uBalance">$ 0.0000</span>
-            <span class="stats-badge" id="uTickets">🎫 0</span>
-        </div>
-    </div>
+    <div class="status" id="status-text">جاهز للتجربة</div>
+  </div>
 
-    <!-- 1. EARN TAB -->
-    <div id="tab-earn" class="tab-content active">
-        <!-- Adsgram Ad -->
-        <div class="card">
-            <div class="card-title">📺 Watch Adsgram Ad</div>
-            <p style="font-size: 11px; color: #bdc3c7; margin-bottom: 8px;">Reward: <b>+$0.0005 + 100 Tickets</b></p>
-            <button id="btnAdsgram" class="btn-action" onclick="watchAdsgramAd()">Watch Adsgram Ad</button>
-        </div>
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
 
-        <!-- Adsterra Ad -->
-        <div class="card">
-            <div class="card-title">🌐 Watch Adsterra Ad</div>
-            <p style="font-size: 11px; color: #bdc3c7; margin-bottom: 8px;">Reward: <b>+$0.00025 + 50 Tickets</b> (Stay 10s on page)</p>
-            <button id="btnAdsterra" class="btn-action" style="background: linear-gradient(135deg, #2980b9, #3498db);" onclick="watchAdsterraAd()">Watch Adsterra Ad</button>
-            <div id="adsterraStatus" style="font-size: 11px; color: #ffc107; margin-top: 6px; text-align: center;"></div>
-        </div>
+    const AD_REWARD = 0.005;
+    const AD_DURATION_SECONDS = 5;
 
-        <!-- Daily Login Grid -->
-        <div class="card">
-            <div class="card-title">📅 Daily Login Reward</div>
-            <div class="daily-grid" id="dailyGrid"></div>
-            <button id="btnDaily" class="btn-action" style="margin-top: 10px;" onclick="claimDailyReward()">Claim Daily Reward</button>
-        </div>
-    </div>
+    const user = tg.initDataUnsafe?.user;
+    const userKey = "ad_balance_" + (user?.id ? String(user.id) : "guest");
 
-    <!-- 2. REFERRALS & PROMO TAB -->
-    <div id="tab-referral" class="tab-content">
-        <!-- Referral Section -->
-        <div class="card">
-            <div class="card-title">👥 Invite Friends & Earn</div>
-            <p style="font-size: 11px; color: #bdc3c7; margin-bottom: 10px;">
-                Earn <b>$0.02</b> for every active friend! Friend becomes active after watching 3 ads.
-            </p>
-            
-            <div style="display: flex; gap: 10px; margin-bottom: 12px;">
-                <div style="flex:1; background: rgba(0,0,0,0.4); padding: 8px; border-radius: 10px; text-align: center;">
-                    <div style="font-size: 10px; color: #bdc3c7;">Active Friends</div>
-                    <div id="activeRefs" style="font-size: 14px; font-weight: bold; color: #2ecc71;">0</div>
-                </div>
-                <div style="flex:1; background: rgba(0,0,0,0.4); padding: 8px; border-radius: 10px; text-align: center;">
-                    <div style="font-size: 10px; color: #bdc3c7;">Pending (In Progress)</div>
-                    <div id="pendingRefs" style="font-size: 14px; font-weight: bold; color: #f39c12;">0</div>
-                </div>
-            </div>
+    let balance = parseFloat(localStorage.getItem(userKey) || "0");
+    if (Number.isNaN(balance)) balance = 0;
 
-            <button class="btn-action" onclick="copyInviteLink()">🔗 Copy Invite Link</button>
-        </div>
+    const balanceEl = document.getElementById("balance");
+    const btnEl = document.getElementById("watch-ad-btn");
+    const statusEl = document.getElementById("status-text");
 
-        <!-- Promo Code Section -->
-        <div class="card">
-            <div class="card-title">🏷️ Promo Code</div>
-            <input type="text" id="promoInput" class="input-field" placeholder="Enter Promo Code...">
-            <button class="btn-action" style="background: linear-gradient(135deg, #27ae60, #2ecc71);" onclick="submitPromoCode()">Redeem Code</button>
-        </div>
+    function renderBalance() {
+      balanceEl.innerText = "$" + balance.toFixed(3);
+    }
 
-        <!-- Tasks Section -->
-        <div class="card">
-            <div class="card-title">🎯 Tasks & Rewards</div>
-            <div class="task-item">
-                <div>
-                    <div style="font-size: 12px; font-weight: bold;">Join Channel</div>
-                    <div style="font-size: 10px; color: #ffc107;">+$0.005 & +1000 Tickets</div>
-                </div>
-                <button id="btnTask1" class="btn-task" onclick="startChannelTask()">Start Task</button>
-            </div>
-        </div>
-    </div>
+    function watchAd() {
+      btnEl.disabled = true;
+      let secondsLeft = AD_DURATION_SECONDS;
+      statusEl.innerText = "جاري عرض إعلان تجريبي... " + secondsLeft + " ث";
 
-    <!-- 3. CONTEST TAB -->
-    <div id="tab-contest" class="tab-content">
-        <div class="card" style="text-align: center; border-color: #ffc107;">
-            <div style="font-size: 12px; color: #bdc3c7;">⏳ Weekly Contest Resets In:</div>
-            <div id="contestTimer" style="font-size: 18px; font-weight: bold; color: #ffc107; margin: 4px 0;">10d 00h 00m 00s</div>
-        </div>
+      const timer = setInterval(() => {
+        secondsLeft -= 1;
+        if (secondsLeft > 0) {
+          statusEl.innerText = "جاري عرض إعلان تجريبي... " + secondsLeft + " ث";
+        } else {
+          clearInterval(timer);
+          balance = Number((balance + AD_REWARD).toFixed(6));
+          localStorage.setItem(userKey, String(balance));
+          renderBalance();
+          statusEl.innerText = "تمت إضافة +$0.005 إلى رصيدك";
+          btnEl.disabled = false;
 
-        <div class="card">
-            <div class="card-title">🏆 Contest Leaderboard</div>
-            <div id="leaderboardContainer">Loading leaderboard...</div>
-        </div>
-    </div>
-
-    <!-- 4. PROFILE TAB -->
-    <div id="tab-profile" class="tab-content">
-        <!-- User Profile Card -->
-        <div class="card" style="text-align: center;">
-            <img id="profAvatar" class="user-avatar" style="width: 60px; height: 60px; margin-bottom: 8px;" src="https://telegram.org/img/t_logo.png">
-            <h3 id="profName" style="font-size: 15px; color: #ffc107;">User Name</h3>
-            <p id="profId" style="font-size: 10px; color: #7f8c8d; margin-bottom: 12px;">ID: -----</p>
-            
-            <div style="display: flex; gap: 8px; justify-content: center; margin-bottom: 10px;">
-                <div class="stats-badge" id="profBalance">$ 0.0000</div>
-                <div class="stats-badge" id="profTickets">🎫 0</div>
-            </div>
-        </div>
-
-        <!-- Withdrawal Section -->
-        <div class="card">
-            <div class="card-title">💸 Withdraw Earnings</div>
-            <p style="font-size: 10px; color: #bdc3c7; margin-bottom: 6px;">Minimum Withdrawal Limit: <b>$0.015 USDT (TON)</b></p>
-            
-            <input type="text" id="withdrawAddress" class="input-field" placeholder="Enter USDT (TON) Address...">
-            <button id="btnWithdraw" class="btn-action" style="background: linear-gradient(135deg, #e74c3c, #c0392b);" onclick="processWithdrawal()">Submit Withdrawal</button>
-        </div>
-    </div>
-
-    <!-- Bottom Navigation Bar -->
-    <div class="navbar">
-        <div class="nav-item active" onclick="switchTab('earn', this)">Earn</div>
-        <div class="nav-item" onclick="switchTab('referral', this)">Friends</div>
-        <div class="nav-item" onclick="switchTab('contest', this)">Contest</div>
-        <div class="nav-item" onclick="switchTab('profile', this)">Profile</div>
-    </div>
-
-    <script>
-        // Firebase Config
-        const firebaseConfig = { databaseURL: "https://earn-money-336fd-default-rtdb.firebaseio.com" };
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
-
-        // Adsgram SDK
-        const AdController = window.Adsgram ? window.Adsgram.init({ blockId: "45406" }) : null;
-
-        // Telegram WebApp Init
-        const tg = window.Telegram?.WebApp;
-        tg?.expand();
-
-        const user = tg?.initDataUnsafe?.user || { id: "dev_user_1", first_name: "Madara ~", photo_url: "" };
-        const userId = user.id.toString();
-
-        // Data State
-        let userData = {
-            name: user.first_name || "User",
-            photo: user.photo_url || "",
-            balance: 0.0000,
-            tickets: 0,
-            dailyDay: 1,
-            adsWatched: 0,
-            activeRefsCount: 0,
-            pendingRefsCount: 0,
-            taskCompleted: false
-        };
-
-        const dailyRewards = [
-            { usd: 0.0005, tickets: 100 },
-            { usd: 0.0008, tickets: 150 },
-            { usd: 0.0010, tickets: 200 },
-            { usd: 0.0012, tickets: 250 },
-            { usd: 0.0015, tickets: 300 },
-            { usd: 0.0020, tickets: 400 },
-            { usd: 0.0030, tickets: 500 }
-        ];
-
-        // Exact Contest Prize Structure
-        const contestPrizes = [
-            "$2.00", // Rank #1
-            "$1.00", // Rank #2
-            "$0.50", // Rank #3
-            "$0.10", // Rank #4
-            "$0.10", // Rank #5
-            "$0.10", // Rank #6
-            "$0.10", // Rank #7
-            "$0.05", // Rank #8
-            "$0.05", // Rank #9
-            "$0.05"  // Rank #10
-        ];
-
-        function initData() {
-            document.getElementById('uName').innerText = userData.name;
-            document.getElementById('profName').innerText = userData.name;
-            document.getElementById('profId').innerText = `ID: ${userId}`;
-            
-            if (user.photo_url) {
-                document.getElementById('uAvatar').src = user.photo_url;
-                document.getElementById('profAvatar').src = user.photo_url;
-            }
-
-            // Sync User Firebase Data
-            db.ref('users/' + userId).on('value', (snapshot) => {
-                if (snapshot.exists()) {
-                    userData = { ...userData, ...snapshot.val() };
-                } else {
-                    db.ref('users/' + userId).set(userData);
-                }
-                updateUI();
-            });
-
-            setupContestTimer();
-
-            // Realtime Contest Leaderboard
-            db.ref('users').orderByChild('tickets').limitToLast(50).on('value', (snapshot) => {
-                renderLeaderboard(snapshot);
-            });
+          if (tg.HapticFeedback) {
+            tg.HapticFeedback.notificationOccurred("success");
+          }
         }
+      }, 1000);
+    }
 
-        function updateUI() {
-            document.getElementById('uBalance').innerText = `$ ${userData.balance.toFixed(4)}`;
-            document.getElementById('uTickets').innerText = `🎫 ${userData.tickets}`;
-            document.getElementById('profBalance').innerText = `$ ${userData.balance.toFixed(4)}`;
-            document.getElementById('profTickets').innerText = `🎫 ${userData.tickets}`;
-            
-            document.getElementById('activeRefs').innerText = userData.activeRefsCount || 0;
-            document.getElementById('pendingRefs').innerText = userData.pendingRefsCount || 0;
-
-            if (userData.taskCompleted) {
-                const btn = document.getElementById('btnTask1');
-                btn.innerText = "Completed";
-                btn.disabled = true;
-                btn.style.background = "#2ecc71";
-            }
-
-            renderDailyGrid();
-        }
-
-        // Custom Toast Notification System
-        function showToast(message, icon = "🎉") {
-            const toast = document.getElementById('toast');
-            document.getElementById('toastMsg').innerText = message;
-            document.getElementById('toastIcon').innerText = icon;
-            toast.classList.add('show');
-            setTimeout(() => { toast.classList.remove('show'); }, 3000);
-        }
-
-        // 1. Adsgram Ad
-        function watchAdsgramAd() {
-            if (AdController) {
-                AdController.show().then(() => {
-                    userData.balance += 0.0005;
-                    userData.tickets += 100;
-                    userData.adsWatched = (userData.adsWatched || 0) + 1;
-                    saveCloudData();
-                    showToast("Reward Granted: +$0.0005 & +100 Tickets!", "💰");
-                }).catch(() => {
-                    showToast("You must watch the full ad to claim reward!", "⚠️");
-                });
-            } else {
-                showToast("Ad SDK loading, please try again.", "⚠️");
-            }
-        }
-
-        // 2. Adsterra Ad (10 Seconds Timer Validation)
-        let adsterraTimer = null;
-        let adsterraSecondsLeft = 10;
-        let isAdsterraActive = false;
-        const adsterraDirectLink = "https://www.highperformancecpmgate.com/example_link";
-
-        function watchAdsterraAd() {
-            window.open(adsterraDirectLink, '_blank');
-            isAdsterraActive = true;
-            adsterraSecondsLeft = 10;
-
-            document.getElementById('btnAdsterra').disabled = true;
-            document.getElementById('adsterraStatus').innerText = `Keep ad open: 10s remaining...`;
-
-            if (adsterraTimer) clearInterval(adsterraTimer);
-
-            adsterraTimer = setInterval(() => {
-                if (document.hidden) {
-                    clearInterval(adsterraTimer);
-                    isAdsterraActive = false;
-                    document.getElementById('btnAdsterra').disabled = false;
-                    document.getElementById('adsterraStatus').innerText = "❌ Reward cancelled: Page lost focus!";
-                    return;
-                }
-
-                adsterraSecondsLeft--;
-                if (adsterraSecondsLeft > 0) {
-                    document.getElementById('adsterraStatus').innerText = `Keep ad open: ${adsterraSecondsLeft}s remaining...`;
-                } else {
-                    clearInterval(adsterraTimer);
-                    isAdsterraActive = false;
-                    document.getElementById('btnAdsterra').disabled = false;
-                    document.getElementById('adsterraStatus').innerText = "✅ Reward claimed!";
-                    
-                    userData.balance += 0.00025;
-                    userData.tickets += 50;
-                    userData.adsWatched = (userData.adsWatched || 0) + 1;
-                    saveCloudData();
-                    showToast("Adsterra Reward: +$0.00025 & +50 Tickets!", "🌐");
-                }
-            }, 1000);
-        }
-
-        document.addEventListener("visibilitychange", () => {
-            if (document.hidden && isAdsterraActive) {
-                clearInterval(adsterraTimer);
-                isAdsterraActive = false;
-                document.getElementById('btnAdsterra').disabled = false;
-                document.getElementById('adsterraStatus').innerText = "❌ Reward cancelled: You left early!";
-            }
-        });
-
-        // 3. Daily Rewards
-        function renderDailyGrid() {
-            const grid = document.getElementById('dailyGrid');
-            grid.innerHTML = "";
-            dailyRewards.forEach((item, index) => {
-                const dayNum = index + 1;
-                const div = document.createElement('div');
-                div.className = `daily-box ${dayNum === userData.dailyDay ? 'active' : ''} ${dayNum < userData.dailyDay ? 'claimed' : ''}`;
-                div.innerHTML = `<b>Day ${dayNum}</b><br>$${item.usd}<br>🎫${item.tickets}`;
-                grid.appendChild(div);
-            });
-        }
-
-        function claimDailyReward() {
-            if (AdController) {
-                AdController.show().then(() => { processDailyClaim(); }).catch(() => { showToast("Watch full ad to claim!", "⚠️"); });
-            } else { processDailyClaim(); }
-        }
-
-        function processDailyClaim() {
-            const currentReward = dailyRewards[userData.dailyDay - 1];
-            userData.balance += currentReward.usd;
-            userData.tickets += currentReward.tickets;
-
-            userData.dailyDay = (userData.dailyDay >= 7) ? 1 : userData.dailyDay + 1;
-            saveCloudData();
-            showToast(`Daily Reward Claimed for Day ${userData.dailyDay - 1}!`, "📅");
-        }
-
-        // 4. Channel Task Engine (6s Timer Validation)
-        let taskTimer = null;
-        let taskSecondsLeft = 6;
-        let isTaskActive = false;
-
-        function startChannelTask() {
-            if (userData.taskCompleted) return;
-
-            window.open("https://t.me/Earn_money49", '_blank');
-            isTaskActive = true;
-            taskSecondsLeft = 6;
-            const btn = document.getElementById('btnTask1');
-            btn.disabled = true;
-            btn.innerText = `Wait ${taskSecondsLeft}s...`;
-
-            if (taskTimer) clearInterval(taskTimer);
-
-            taskTimer = setInterval(() => {
-                if (document.hidden) {
-                    clearInterval(taskTimer);
-                    isTaskActive = false;
-                    btn.disabled = false;
-                    btn.innerText = "Start Task";
-                    showToast("Task cancelled: You left the app too early!", "❌");
-                    return;
-                }
-
-                taskSecondsLeft--;
-                if (taskSecondsLeft > 0) {
-                    btn.innerText = `Wait ${taskSecondsLeft}s...`;
-                } else {
-                    clearInterval(taskTimer);
-                    isTaskActive = false;
-                    btn.disabled = false;
-                    btn.innerText = "Claim Rewards";
-                    btn.onclick = claimTaskReward;
-                    btn.style.background = "#2ecc71";
-                }
-            }, 1000);
-        }
-
-        function claimTaskReward() {
-            userData.balance += 0.005;
-            userData.tickets += 1000;
-            userData.taskCompleted = true;
-            saveCloudData();
-            showToast("Task Reward Granted: +$0.005 & +1000 Tickets!", "🎁");
-        }
-
-        // 5. Referral Link Copying
-        function copyInviteLink() {
-            const link = `https://t.me/Knight_Gold_bot/app?startapp=${userId}`;
-            navigator.clipboard.writeText(link);
-            showToast("Link successfully copied to clipboard!", "🔗");
-        }
-
-        // 6. Promo Code Submission
-        function submitPromoCode() {
-            const val = document.getElementById('promoInput').value.trim();
-            if (val === "BONUS100") {
-                userData.tickets += 100;
-                saveCloudData();
-                showToast("Promo Code Applied: +100 Tickets!", "🏷️");
-            } else {
-                showToast("Invalid Promo Code!", "❌");
-            }
-            document.getElementById('promoInput').value = "";
-        }
-
-        // 7. Withdrawal Processing
-        function processWithdrawal() {
-            const addr = document.getElementById('withdrawAddress').value.trim();
-            if (!addr) {
-                showToast("Please enter a valid USDT TON address!", "⚠️");
-                return;
-            }
-            if (userData.balance < 0.015) {
-                showToast("Minimum withdrawal limit is $0.015!", "⚠️");
-                return;
-            }
-
-            userData.balance -= 0.015;
-            saveCloudData();
-            document.getElementById('withdrawAddress').value = "";
-            showToast("Withdrawal Request Submitted Successfully!", "🚀");
-        }
-
-        // 8. Contest Timer & Leaderboard
-        function setupContestTimer() {
-            let contestEndTime = localStorage.getItem('contest_end_time');
-            if (!contestEndTime) {
-                contestEndTime = Date.now() + (10 * 24 * 60 * 60 * 1000);
-                localStorage.setItem('contest_end_time', contestEndTime);
-            }
-
-            setInterval(() => {
-                const diff = contestEndTime - Date.now();
-                if (diff <= 0) {
-                    document.getElementById('contestTimer').innerText = "Resetted!";
-                    return;
-                }
-                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-                document.getElementById('contestTimer').innerText = `${days}d ${hours}h ${minutes}m ${seconds}s`;
-            }, 1000);
-        }
-
-        function renderLeaderboard(snapshot) {
-            const container = document.getElementById('leaderboardContainer');
-            container.innerHTML = "";
-            let list = [];
-
-            snapshot.forEach((child) => {
-                list.push({ id: child.key, ...child.val() });
-            });
-
-            list.sort((a, b) => (b.tickets || 0) - (a.tickets || 0));
-
-            list.forEach((item, index) => {
-                const isCurrent = item.id === userId;
-                const prize = contestPrizes[index] || "$0.00";
-                const div = document.createElement('div');
-                div.className = `leader-item ${isCurrent ? 'user-highlight' : ''}`;
-                div.innerHTML = `
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <span class="rank-num">#${index + 1}</span>
-                        <img src="${item.photo || 'https://telegram.org/img/t_logo.png'}" class="user-avatar">
-                        <div>
-                            <div style="font-size: 12px; font-weight: bold;">${item.name} ${isCurrent ? '(You)' : ''}</div>
-                            <div style="font-size: 10px; color: #ffc107;">🎫 ${item.tickets || 0} Tickets</div>
-                        </div>
-                    </div>
-                    <span class="prize-tag">${prize}</span>
-                `;
-                container.appendChild(div);
-            });
-        }
-
-        function saveCloudData() {
-            db.ref('users/' + userId).update(userData);
-        }
-
-        function switchTab(tabName, element) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-            document.getElementById('tab-' + tabName).classList.add('active');
-            element.classList.add('active');
-        }
-
-        initData();
-    </script>
+    renderBalance();
+  </script>
 </body>
 </html>
