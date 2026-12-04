@@ -3,41 +3,99 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تطبيقي المصغر</title>
+  <title>نظام النقاط والأزرار</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     body {
       font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #0f172a;
+      color: #f8fafc;
       text-align: center;
-      padding: 40px 20px;
-      background-color: #121212;
-      color: #ffffff;
     }
-    button {
-      padding: 12px 24px;
+    .card {
+      background: #1e293b;
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 420px;
+      margin: 0 auto 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+    .points {
+      font-size: 36px;
+      font-weight: bold;
+      color: #38bdf8;
+      margin: 12px 0;
+    }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      margin-top: 10px;
       font-size: 16px;
+      font-weight: bold;
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
       cursor: pointer;
+    }
+    .btn-primary {
+      background-color: #22c55e;
+      color: #052e16;
+    }
+    .btn-secondary {
+      background-color: #334155;
+      color: #f8fafc;
+    }
+    .btn-reset {
+      background-color: #ef4444;
+      color: #ffffff;
     }
   </style>
 </head>
 <body>
-  <h2>أهلاً بك في Mini App الجديد</h2>
-  <p id="user-name">جاري التحميل...</p>
-  <button onclick="sayHello()">اضغط هنا</button>
+  <div class="card">
+    <h3 id="welcome">أهلاً بك</h3>
+    <div>نقاطك الحالية</div>
+    <div class="points" id="points-display">0</div>
+
+    <button class="btn btn-primary" onclick="addPoints(10)">+10 نقاط (مهمة سريعة)</button>
+    <button class="btn btn-secondary" onclick="addPoints(25)">+25 نقطة (مهمة إضافية)</button>
+    <button class="btn btn-reset" onclick="resetPoints()">تصفير النقاط</button>
+  </div>
 
   <script>
     const tg = window.Telegram.WebApp;
     tg.ready();
+    tg.expand();
 
     const user = tg.initDataUnsafe?.user;
-    document.getElementById("user-name").innerText = user
-      ? "مرحباً يا " + user.first_name
-      : "مرحباً بك (افتحه من داخل تيليجرام)";
+    const userId = user?.id ? String(user.id) : "guest";
+    const storageKey = "miniapp_points_" + userId;
 
-    function sayHello() {
-      tg.showAlert("الزر يعمل بنجاح!");
+    document.getElementById("welcome").innerText = user
+      ? "مرحباً يا " + user.first_name
+      : "مرحباً بك في التطبيق";
+
+    let points = Number(localStorage.getItem(storageKey) || 0);
+    updateUI();
+
+    function addPoints(amount) {
+      points += amount;
+      localStorage.setItem(storageKey, String(points));
+      updateUI();
+      if (tg.HapticFeedback) {
+        tg.HapticFeedback.notificationOccurred("success");
+      }
+    }
+
+    function resetPoints() {
+      points = 0;
+      localStorage.setItem(storageKey, "0");
+      updateUI();
+    }
+
+    function updateUI() {
+      document.getElementById("points-display").innerText = points;
     }
   </script>
 </body>
