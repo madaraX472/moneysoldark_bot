@@ -1,135 +1,38 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#02040b">
-<title>Space Spider | العنكبوت الفضائي</title>
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#030612"><title>VOID RUNNER</title>
 <style>
-:root{--cyan:#70eaff;--blue:#718cff;--panel:rgba(7,13,31,.72)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#02040b;color:#eafaff;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;touch-action:none}
-canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
-.hud{position:absolute;top:env(safe-area-inset-top,12px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:10px}
-.brand,.stats{background:var(--panel);border:1px solid rgba(112,234,255,.2);box-shadow:0 0 24px #163a6533;backdrop-filter:blur(10px);border-radius:15px;padding:9px 12px}
-.brand strong{display:block;font-size:14px;letter-spacing:1.5px;color:#9df4ff}
-.brand small{font-size:10px;color:#8a9dbd}
-.stats{display:flex;gap:12px;font-size:12px;color:#b8d7ef}
-.stats b{color:#fff}
-.controls{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:0;right:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 20px;pointer-events:none}
-.joy-wrap{width:136px;height:136px;position:relative;pointer-events:auto;touch-action:none}
-.joy-base{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#102440aa,#07132688);border:1px solid #7beaff55;box-shadow:inset 0 0 22px #45cfff22,0 0 22px #2589bd22}
-.joy-stick{position:absolute;width:58px;height:58px;left:39px;top:39px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c5fbff,#4a9ed5 55%,#1c4b83);border:1px solid #c1faffaa;box-shadow:0 0 20px #57dfff99;transform:translate(0,0)}
-.actions{display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:auto}
-.boost{width:88px;height:88px;border-radius:50%;border:1px solid #a6f7ffcc;color:#fff;font-weight:900;font-size:13px;background:radial-gradient(circle at 35% 25%,#8ff7ff,#2376c4 55%,#102b65);box-shadow:0 0 24px #39cfff88,inset 0 0 16px #d6ffff55;touch-action:none}
-.boost:active,.boost.active{filter:brightness(1.5);box-shadow:0 0 38px #68f4ff}
-.hint{font-size:10px;color:#9eb5d0;text-align:center;background:#07132699;padding:5px 9px;border-radius:10px}
-#toast{position:absolute;top:22%;left:50%;transform:translateX(-50%);font-size:12px;color:#c7faff;text-shadow:0 0 12px #48dfff;opacity:0;transition:opacity .3s;pointer-events:none}
-@media(min-width:700px){.joy-wrap{width:150px;height:150px}.joy-stick{left:45px;top:45px}.boost{width:100px;height:100px}.controls{padding:0 34px}}
-</style>
-</head>
-<body>
-<canvas id="game"></canvas>
-<div class="hud">
-  <div class="brand"><strong>SPACE SPIDER</strong><small>مستكشف المجرّة</small></div>
-  <div class="stats"><span>طاقة: <b id="energy">0</b></span><span>السرعة: <b id="speed">1x</b></span></div>
-</div>
-<div id="toast">اندفاع كوني!</div>
-<div class="controls">
-  <div class="joy-wrap" id="joy"><div class="joy-base"></div><div class="joy-stick" id="stick"></div></div>
-  <div class="actions">
-    <button class="boost" id="boost">⚡<br>سرعة خارقة</button>
-    <div class="hint">اضغط مطولاً للاندفاع</div>
-  </div>
-</div>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030612;color:#eaf8ff;font-family:system-ui,Tahoma;touch-action:none}canvas{position:absolute;inset:0;width:100%;height:100%}
+.top{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.panel{background:#08172bd9;border:1px solid #75dfff44;backdrop-filter:blur(12px);border-radius:15px;padding:9px 12px;box-shadow:0 8px 28px #0008}.logo{font-size:12px;font-weight:900;letter-spacing:2px;color:#baf8ff}.logo span{color:#6ce7ff}.sub{font-size:9px;color:#8199b8}.stats{display:flex;gap:10px;font-size:10px;color:#9bb9d5}.stats b{color:white;font-size:13px}.mission{position:absolute;top:calc(env(safe-area-inset-top) + 67px);left:12px;font-size:10px;color:#a9c6e0;pointer-events:none}.mission b{color:#baf7ff}
+.bottom{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 18px);left:0;right:0;padding:0 20px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}.joy{width:132px;height:132px;position:relative;pointer-events:auto}.joy:before{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid #6adfff66;background:radial-gradient(circle,#142e4a99,#071426bb 70%);box-shadow:inset 0 0 28px #42cfff18,0 0 28px #1b9ed322}.knob{position:absolute;left:39px;top:39px;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 32% 25%,#e2ffff,#64c9ed 38%,#245a9a);border:1px solid #c4fbff;box-shadow:0 0 24px #51dfff99;pointer-events:none}.actions{display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:auto}.boost{width:86px;height:86px;border-radius:50%;border:1px solid #b8faff;background:radial-gradient(circle at 35% 25%,#b4ffff,#3a9ee0 45%,#143c85);color:white;font-weight:900;font-size:12px;box-shadow:0 0 30px #3edfff77;touch-action:none}.boost small{font-size:20px;display:block}.boost.active{filter:brightness(1.4);box-shadow:0 0 45px #60f5ff}.actionlabel{font-size:9px;color:#a7c3df;background:#071326c9;border-radius:20px;padding:5px 9px}
+#start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 42%,#102b4a88,#02040cf5 70%);z-index:5;padding:24px}.startcard{max-width:340px;width:100%;text-align:center;border:1px solid #76eaff55;border-radius:24px;padding:26px 20px;background:linear-gradient(145deg,#0b1c35ef,#050a19f5);box-shadow:0 0 70px #168ac733}.creature{font-size:48px;color:#9ef8ff;text-shadow:0 0 22px #6beeff}h1{font-size:24px;letter-spacing:3px;margin:7px 0;color:#d8fbff}h1 em{font-style:normal;color:#67eaff}.startcard p{font-size:12px;line-height:1.8;color:#9bb5d0;margin:10px 0 18px}.play{border:0;border-radius:30px;padding:13px 35px;color:#04101b;font-weight:900;background:linear-gradient(90deg,#a9fbff,#54bdf3);font-size:14px}.tip{font-size:9px!important;color:#6785a7!important;margin:14px 0 0!important}#toast{position:absolute;top:26%;left:50%;transform:translateX(-50%);color:#bffaff;font-size:12px;text-shadow:0 0 14px #42dfff;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+</style></head><body><canvas id="c"></canvas>
+<div class="top"><div class="panel"><div class="logo">VOID <span>RUNNER</span></div><div class="sub">SPACE SPIDER // EXPLORER</div></div><div class="panel stats"><span>بلورات <b id="crystals">0</b></span><span>طاقة <b id="energy">100%</b></span><span>سرعة <b id="speed">1x</b></span></div></div><div class="mission panel">المهمة: اجمع البلورات <b id="goal">0 / 12</b></div><div id="toast"></div>
+<div class="bottom"><div class="joy" id="joy"><div class="knob" id="knob"></div></div><div class="actions"><button class="boost" id="boost"><small>⚡</small>اندفاع</button><div class="actionlabel">اضغط مطولاً للسرعة الخارقة</div></div></div>
+<div id="start"><div class="startcard"><div class="creature">✧</div><h1>VOID <em>RUNNER</em></h1><p>انطلق في أعماق المجرّة بعنكبوتك الفضائي. استكشف الكواكب، اجمع البلورات، وتجاوز حقول الكويكبات.</p><button class="play" id="play">ابدأ الاستكشاف</button><p class="tip">حرّك عصا التحكم للتنقل • اضغط مطولاً على الاندفاع لتفعيل السرعة الخارقة</p></div></div>
 <script>
 (()=>{
-'use strict';
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const energyEl=document.getElementById('energy'),speedEl=document.getElementById('speed'),toast=document.getElementById('toast');
-let W=0,H=0,DPR=1,last=0,energy=0,boosting=false,toastTimer=0;
-const world={w:5200,h:5200};
-const player={x:2600,y:2600,vx:0,vy:0,angle:0,trail:[],pulse:0};
-const input={x:0,y:0,keys:{}};
-let stars=[],orbs=[],planets=[];
-const rand=(a,b)=>a+Math.random()*(b-a);
-function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*DPR);canvas.height=Math.floor(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);makeSpace()}
-function makeSpace(){
- stars=Array.from({length:520},()=>({x:rand(0,world.w),y:rand(0,world.h),r:rand(.35,1.8),a:rand(.2,.95),p:rand(0,6.28),c:Math.random()<.18?'#53e9df':'#b7d9ff'}));
- planets=Array.from({length:18},()=>({x:rand(100,world.w-100),y:rand(100,world.h-100),r:rand(35,115),h:rand(175,285)}));
- orbs=Array.from({length:95},()=>({x:rand(100,world.w-100),y:rand(100,world.h-100),r:rand(3,6),phase:rand(0,6.28),taken:false}));
-}
-function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-function screen(x,y,cx,cy){return {x:x-cx+W/2,y:y-cy+H/2}}
-function glow(x,y,r,color,blur=18){ctx.save();ctx.shadowBlur=blur;ctx.shadowColor=color;ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore()}
-function drawBackground(t,cx,cy){
- ctx.fillStyle='#02040b';ctx.fillRect(0,0,W,H);
- // distant nebula clouds
- const neb=ctx.createRadialGradient(W*.5,H*.5,5,W*.5,H*.5,Math.max(W,H)*.8);
- neb.addColorStop(0,'rgba(9,35,67,.22)');neb.addColorStop(.55,'rgba(13,10,48,.14)');neb.addColorStop(1,'rgba(0,0,0,0)');
- ctx.fillStyle=neb;ctx.fillRect(0,0,W,H);
- for(const s of stars){const p=screen(s.x,s.y,cx*.92,cy*.92);if(p.x<-3||p.x>W+3||p.y<-3||p.y>H+3)continue;let tw=.55+.45*Math.sin(t*.0015+s.p);ctx.globalAlpha=s.a*tw;ctx.fillStyle=s.c;ctx.beginPath();ctx.arc(p.x,p.y,s.r,0,Math.PI*2);ctx.fill()}
- ctx.globalAlpha=1;
- for(const pl of planets){const p=screen(pl.x,pl.y,cx,cy);if(p.x < -pl.r-10||p.x>W+pl.r+10||p.y < -pl.r-10||p.y>H+pl.r+10)continue;
-  const g=ctx.createRadialGradient(p.x-pl.r*.35,p.y-pl.r*.4,2,p.x,p.y,pl.r);g.addColorStop(0,`hsla(${pl.h},85%,55%,.34)`);g.addColorStop(.65,`hsla(${pl.h},70%,28%,.19)`);g.addColorStop(1,'rgba(2,7,20,0)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,pl.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle=`hsla(${pl.h},90%,70%,.15)`;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(p.x,p.y,pl.r*1.45,pl.r*.34,-.35,0,Math.PI*2);ctx.stroke();
- }
-}
-function drawOrb(o,t,cx,cy){if(o.taken)return;const p=screen(o.x,o.y,cx,cy);if(p.x<-20||p.x>W+20||p.y<-20||p.y>H+20)return;const r=o.r*(.85+.2*Math.sin(t*.004+o.phase));glow(p.x,p.y,r,'#67f7ff',14);ctx.strokeStyle='#b8ffff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y,r+3,0,Math.PI*2);ctx.stroke()}
-function drawSpider(t){
- const x=W/2,y=H/2,a=player.angle;
- // lingering luminous strands
- for(let i=0;i<player.trail.length;i++){const tr=player.trail[i],alpha=(i/player.trail.length)*.35;ctx.strokeStyle=`rgba(112,220,255,${alpha})`;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+tr.x*.5+Math.sin(t*.002+i)*8,y+tr.y*.5+Math.cos(t*.002+i)*8,x+tr.x,y+tr.y);ctx.stroke()}
- ctx.save();ctx.translate(x,y);ctx.rotate(a);
- const pulse=1+Math.sin(t*.006)*.045;
- // legs, eight flowing tendrils
- for(let i=0;i<8;i++){let side=i<4?-1:1,k=i%4;let baseX=(k-1.5)*4,baseY=side*3;
-  let spread=(k-1.5)*16,reach=48+(k%2)*17+(boosting?14:0),wave=Math.sin(t*.004+i*1.7)*8;
-  ctx.beginPath();ctx.moveTo(baseX,baseY);
-  ctx.bezierCurveTo(22+wave,side*18,reach*.55+spread,side*(34+wave),reach+spread,side*(47+wave));
-  ctx.strokeStyle=i%2?'rgba(112,193,255,.8)':'rgba(174,245,255,.9)';ctx.lineWidth=1.2;ctx.shadowBlur=8;ctx.shadowColor='#64dfff';ctx.stroke();
-  glow(reach+spread,side*(47+wave),1.5,'#c9ffff',7);
- }
- // rear filaments
- for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(-12,i*3-6);ctx.quadraticCurveTo(-35,-20+i*10,-52-i*7,Math.sin(t*.003+i)*22+i*3);ctx.strokeStyle='rgba(99,176,255,.65)';ctx.lineWidth=1;ctx.stroke()}
- // body
- ctx.shadowBlur=28;ctx.shadowColor='#63eaff';const body=ctx.createRadialGradient(-5,-6,2,0,0,19);body.addColorStop(0,'#ffffff');body.addColorStop(.35,'#b5f8ff');body.addColorStop(.75,'#4c9dd8');body.addColorStop(1,'#122d68');
- ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(0,0,20*pulse,10*pulse,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(12,-2,3,0,Math.PI*2);ctx.fill();ctx.restore();
- // boost ring
- if(boosting){ctx.strokeStyle=`rgba(102,239,255,${.45+.3*Math.sin(t*.03)})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,34+Math.sin(t*.02)*5,0,Math.PI*2);ctx.stroke()}
-}
-function update(dt,t){
- let ix=input.x,iy=input.y;
- if(input.keys.ArrowLeft||input.keys.a)ix-=1;if(input.keys.ArrowRight||input.keys.d)ix+=1;
- if(input.keys.ArrowUp||input.keys.w)iy-=1;if(input.keys.ArrowDown||input.keys.s)iy+=1;
- const len=Math.hypot(ix,iy);if(len>1){ix/=len;iy/=len}
- const max=boosting?11:3.3,acc=boosting?.82:.42;
- player.vx+=(ix*max-player.vx)*Math.min(1,acc*dt/16.67);
- player.vy+=(iy*max-player.vy)*Math.min(1,acc*dt/16.67);
- if(!len){player.vx*=Math.pow(.91,dt/16.67);player.vy*=Math.pow(.91,dt/16.67)}
- player.x=clamp(player.x+player.vx*dt/16.67,30,world.w-30);player.y=clamp(player.y+player.vy*dt/16.67,30,world.h-30);
- if(Math.hypot(player.vx,player.vy)>.2)player.angle=Math.atan2(player.vy,player.vx);
- player.pulse+=dt;
- player.trail.unshift({x:-player.vx*rand(5,11),y:-player.vy*rand(5,11)});if(player.trail.length>18)player.trail.pop();
- for(const o of orbs){if(!o.taken&&Math.hypot(o.x-player.x,o.y-player.y)<27){o.taken=true;energy+=1;energyEl.textContent=energy;setTimeout(()=>{o.x=rand(100,world.w-100);o.y=rand(100,world.h-100);o.taken=false},5000)}}
- speedEl.textContent=boosting?'3x':'1x';
-}
-function frame(t){const dt=Math.min(32,t-last||16);last=t;update(dt,t);const cx=player.x,cy=player.y;drawBackground(t,cx,cy);for(const o of orbs)drawOrb(o,t,cx,cy);drawSpider(t);requestAnimationFrame(frame)}
-// Virtual joystick
-const joy=document.getElementById('joy'),stick=document.getElementById('stick');let joyPointer=null;
-function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=42,d=Math.hypot(dx,dy),k=d>max?max/d:1;input.x=dx*k/max;input.y=dy*k/max;stick.style.transform=`translate(${dx*k}px,${dy*k}px)`}
-joy.addEventListener('pointerdown',e=>{joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e)});
-joy.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)joyMove(e)});
-function joyEnd(e){if(e.pointerId!==joyPointer)return;joyPointer=null;input.x=0;input.y=0;stick.style.transform='translate(0,0)'}
-joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
-const boost=document.getElementById('boost');
-function startBoost(e){e.preventDefault();boosting=true;boost.classList.add('active');toast.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.opacity=0,800)}
-function stopBoost(){boosting=false;boost.classList.remove('active')}
-boost.addEventListener('pointerdown',startBoost);boost.addEventListener('pointerup',stopBoost);boost.addEventListener('pointercancel',stopBoost);boost.addEventListener('lostpointercapture',stopBoost);
-addEventListener('keydown',e=>{input.keys[e.key]=true;if(e.key===' '){boosting=true}});addEventListener('keyup',e=>{input.keys[e.key]=false;if(e.key===' ')stopBoost()});
-addEventListener('resize',resize);resize();requestAnimationFrame(frame);
+const cv=document.getElementById('c'),g=cv.getContext('2d'),$=id=>document.getElementById(id);let w,h,dpr=1,last=0,started=false,boost=false,crystals=0,energy=100,toastTimer;
+const world={w:4600,h:4600},p={x:2300,y:2300,vx:0,vy:0,a:0,walk:0},ctl={x:0,y:0,keys:{}};let stars=[],dust=[],planets=[],rocks=[],gems=[],sparks=[];
+const R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;cv.width=w*dpr;cv.height=h*dpr;g.setTransform(dpr,0,0,dpr,0,0);seed()}
+function seed(){stars=Array.from({length:950},()=>({x:R(0,world.w),y:R(0,world.h),r:R(.3,1.5),a:R(.2,.95),ph:R(0,7),z:R(.65,1)}));dust=Array.from({length:250},()=>({x:R(0,world.w),y:R(0,world.h),r:R(.6,2),a:R(.08,.35),h:Math.random()<.5?185:270}));planets=Array.from({length:24},()=>({x:R(120,world.w-120),y:R(120,world.h-120),r:R(28,105),h:R(175,285),ring:Math.random()>.35}));rocks=Array.from({length:110},()=>({x:R(80,world.w-80),y:R(80,world.h-80),r:R(5,19),rot:R(0,6),spin:R(-.006,.006)}));gems=Array.from({length:75},()=>({x:R(100,world.w-100),y:R(100,world.h-100),ph:R(0,7),got:false}))}
+function pos(x,y,par=1){return{x:w/2+(x-p.x)*par,y:h/2+(y-p.y)*par}}
+function glow(x,y,r,col,b=16){g.save();g.shadowBlur=b;g.shadowColor=col;g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.restore()}
+function background(t){g.fillStyle='#030612';g.fillRect(0,0,w,h);let neb=g.createRadialGradient(w*.52,h*.45,5,w*.52,h*.45,Math.max(w,h)*.85);neb.addColorStop(0,'rgba(13,48,80,.3)');neb.addColorStop(.4,'rgba(25,13,66,.18)');neb.addColorStop(1,'transparent');g.fillStyle=neb;g.fillRect(0,0,w,h);
+for(const s of stars){let q=pos(s.x,s.y,s.z);if(q.x<-3||q.x>w+3||q.y<-3||q.y>h+3)continue;g.globalAlpha=s.a*(.65+.35*Math.sin(t*.001+s.ph));g.fillStyle='#c6eaff';g.beginPath();g.arc(q.x,q.y,s.r,0,7);g.fill()}g.globalAlpha=1;
+for(const d of dust){let q=pos(d.x,d.y,.84);if(q.x<-4||q.x>w+4||q.y<-4||q.y>h+4)continue;g.fillStyle=`hsla(${d.h},90%,68%,${d.a})`;g.beginPath();g.arc(q.x,q.y,d.r,0,7);g.fill()}
+for(const pl of planets){let q=pos(pl.x,pl.y);if(q.x<-pl.r-30||q.x>w+pl.r+30||q.y<-pl.r-30||q.y>h+pl.r+30)continue;let gr=g.createRadialGradient(q.x-pl.r*.35,q.y-pl.r*.42,2,q.x,q.y,pl.r);gr.addColorStop(0,`hsla(${pl.h},90%,76%,.8)`);gr.addColorStop(.45,`hsla(${pl.h},70%,42%,.72)`);gr.addColorStop(1,`hsla(${pl.h},80%,12%,.95)`);g.save();g.shadowBlur=24;g.shadowColor=`hsla(${pl.h},90%,60%,.5)`;g.fillStyle=gr;g.beginPath();g.arc(q.x,q.y,pl.r,0,7);g.fill();g.restore();if(pl.ring){g.strokeStyle=`hsla(${pl.h},90%,75%,.42)`;g.lineWidth=3;g.beginPath();g.ellipse(q.x,q.y,pl.r*1.55,pl.r*.38,-.28,0,7);g.stroke()}}}
+function drawRocks(){for(const r of rocks){let q=pos(r.x,r.y);if(q.x<-30||q.x>w+30||q.y<-30||q.y>h+30)continue;g.save();g.translate(q.x,q.y);g.rotate(r.rot);g.fillStyle='#25364b';g.strokeStyle='#63829d';g.beginPath();for(let i=0;i<8;i++){let a=i*Math.PI/4,rr=r.r*(.72+.28*Math.sin(i*4.7+r.rot));i?g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):g.moveTo(Math.cos(a)*rr,Math.sin(a)*rr)}g.closePath();g.fill();g.stroke();g.restore();r.rot+=r.spin}}
+function drawGems(t){for(const o of gems){if(o.got)continue;let q=pos(o.x,o.y);if(q.x<-20||q.x>w+20||q.y<-20||q.y>h+20)continue;let pulse=1+Math.sin(t*.004+o.ph)*.18;g.save();g.translate(q.x,q.y);g.rotate(Math.PI/4);g.shadowBlur=20;g.shadowColor='#6ffaff';g.fillStyle='#8ffaff';g.fillRect(-4*pulse,-4*pulse,8*pulse,8*pulse);g.fillStyle='#fff';g.fillRect(-1.5,-1.5,3,3);g.restore()}}
+function spider(t){let x=w/2,y=h/2;g.save();g.translate(x,y);g.rotate(p.a);
+if(boost){for(let i=0;i<12;i++){let yy=(i-5.5)*5,ln=R(30,90);g.strokeStyle=`rgba(79,218,255,${R(.12,.42)})`;g.lineWidth=R(.6,1.8);g.beginPath();g.moveTo(-14,yy);g.quadraticCurveTo(-ln*.55,yy+R(-9,9),-ln,yy+R(-15,15));g.stroke()}}
+for(let i=0;i<8;i++){let side=i<4?-1:1,k=i%4,ph=t*.008+i*1.55+p.walk*.4,rx=-5+k*3,ry=side*3,mx=17+k*7+Math.sin(ph)*5,my=side*(17+k*4)+Math.cos(ph)*6,ex=34+k*13+(boost?9:0),ey=side*(31+k*10)+Math.sin(ph+1)*9;g.beginPath();g.moveTo(rx,ry);g.quadraticCurveTo(mx-8,my-side*7,mx,my);g.quadraticCurveTo(mx+9,my+side*6,ex,ey);g.strokeStyle=i%2?'#64bfff':'#b2faff';g.lineWidth=1.3;g.shadowBlur=10;g.shadowColor='#62eaff';g.stroke();glow(ex,ey,1.6,'#caffff',8);glow(mx,my,1.4,'#5bdcff',5)}
+g.shadowBlur=30;g.shadowColor='#54eaff';let ab=g.createRadialGradient(-15,-1,1,-9,0,16);ab.addColorStop(0,'#fff');ab.addColorStop(.35,'#83edff');ab.addColorStop(1,'#16558e');g.fillStyle=ab;g.beginPath();g.ellipse(-9,0,16,10,0,0,7);g.fill();let hd=g.createRadialGradient(7,-4,1,7,0,9);hd.addColorStop(0,'#fff');hd.addColorStop(.4,'#a7faff');hd.addColorStop(1,'#398bd0');g.fillStyle=hd;g.beginPath();g.ellipse(7,0,9,7,0,0,7);g.fill();glow(11,-2,1.8,'#fff',10);glow(11,2,1.8,'#fff',10);g.restore();let aura=g.createRadialGradient(x,y,4,x,y,50);aura.addColorStop(0,'rgba(73,222,255,.18)');aura.addColorStop(1,'transparent');g.fillStyle=aura;g.beginPath();g.arc(x,y,50,0,7);g.fill()}
+function update(dt,t){let x=ctl.x,y=ctl.y;if(ctl.keys.ArrowLeft||ctl.keys.a)x--;if(ctl.keys.ArrowRight||ctl.keys.d)x++;if(ctl.keys.ArrowUp||ctl.keys.w)y--;if(ctl.keys.ArrowDown||ctl.keys.s)y++;let l=Math.hypot(x,y);if(l>1){x/=l;y/=l}let max=boost?10.5:3.1,fac=Math.min(1,dt/16.67);p.vx+=(x*max-p.vx)*(boost?.9:.38)*fac;p.vy+=(y*max-p.vy)*(boost?.9:.38)*fac;if(!l){p.vx*=Math.pow(.9,fac);p.vy*=Math.pow(.9,fac)}p.x=clamp(p.x+p.vx*fac,25,world.w-25);p.y=clamp(p.y+p.vy*fac,25,world.h-25);if(Math.hypot(p.vx,p.vy)>.15)p.a=Math.atan2(p.vy,p.vx);p.walk+=Math.hypot(p.vx,p.vy)*fac;energy=boost?Math.max(0,energy-dt*.012):Math.min(100,energy+dt*.004);if(energy<=0&&boost)stopBoost();$('energy').textContent=Math.round(energy)+'%';$('speed').textContent=boost?'3.5x':'1x';if(boost&&Math.random()<.6)sparks.push({x:w/2+R(-15,15),y:h/2+R(-15,15),vx:-p.vx*R(1,3),vy:-p.vy*R(1,3),life:450});for(const o of gems)if(!o.got&&Math.hypot(o.x-p.x,o.y-p.y)<27){o.got=true;crystals++;$('crystals').textContent=crystals;$('goal').textContent=crystals+' / 12';for(let i=0;i<12;i++)sparks.push({x:w/2,y:h/2,vx:R(-4,4),vy:R(-4,4),life:500});if(crystals%12===0)notify('رائع! جمعت 12 بلورة');setTimeout(()=>{o.x=R(100,world.w-100);o.y=R(100,world.h-100);o.got=false},9000)}}
+function drawSparks(dt){for(let i=sparks.length-1;i>=0;i--){let s=sparks[i];s.x+=s.vx*dt/16;s.y+=s.vy*dt/16;s.life-=dt;g.globalAlpha=Math.max(0,s.life/500);glow(s.x,s.y,2,'#75efff',10);g.globalAlpha=1;if(s.life<=0)sparks.splice(i,1)}}
+function notify(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,1200)}
+function loop(t){let dt=Math.min(34,t-last||16);last=t;if(started)update(dt,t);background(t);drawRocks();drawGems(t);drawSparks(dt);spider(t);requestAnimationFrame(loop)}
+const joy=$('joy'),knob=$('knob');let pointer=null;function move(e){let r=joy.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,m=43,d=Math.hypot(dx,dy),k=d>m?m/d:1;ctl.x=dx*k/m;ctl.y=dy*k/m;knob.style.transform=`translate(${dx*k}px,${dy*k}px)`}joy.addEventListener('pointerdown',e=>{pointer=e.pointerId;joy.setPointerCapture(pointer);move(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===pointer)move(e)});function end(e){if(e.pointerId!==pointer)return;pointer=null;ctl.x=ctl.y=0;knob.style.transform='translate(0,0)'}joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
+const bb=$('boost');function startBoost(e){e.preventDefault();if(energy<2){notify('الطاقة منخفضة');return}boost=true;bb.classList.add('active');notify('اندفاع الضوء!')}function stopBoost(){boost=false;bb.classList.remove('active')}bb.addEventListener('pointerdown',startBoost);bb.addEventListener('pointerup',stopBoost);bb.addEventListener('pointercancel',stopBoost);bb.addEventListener('lostpointercapture',stopBoost);addEventListener('keydown',e=>{ctl.keys[e.key]=true;if(e.key===' ')startBoost(e)});addEventListener('keyup',e=>{ctl.keys[e.key]=false;if(e.key===' ')stopBoost()});$('play').onclick=()=>{started=true;$('start').style.display='none';notify('المجرّة بانتظارك!')};addEventListener('resize',resize);resize();requestAnimationFrame(loop);
 })();
-</script>
-</body>
-</html>
+</script></body></html>
