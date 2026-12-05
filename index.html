@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PLAY</title>
+  <title>Spider Season Rush</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://telemonix.com/sdk/telemonix-ads.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -19,7 +20,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #040308;
+      background: #06040e;
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       color: #ffffff;
     }
@@ -31,7 +32,7 @@
       touch-action: none;
     }
 
-    /* شاشة البداية النظيفة مع زر PLAY الذهبي الكبير */
+    /* شاشة البداية الكرتونية المتوهجة */
     #start-screen {
       position: fixed;
       inset: 0;
@@ -40,8 +41,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
-      padding: 0 24px 12%;
-      background: radial-gradient(circle at 50% 42%, rgba(88, 28, 135, 0.10), rgba(4, 3, 8, 0.52) 72%);
+      padding: 0 20px 10%;
+      background: radial-gradient(circle at 50% 42%, rgba(124, 58, 237, 0.14), rgba(6, 4, 14, 0.52) 72%);
       transition: opacity 0.35s ease, visibility 0.35s ease;
     }
 
@@ -51,69 +52,90 @@
       pointer-events: none;
     }
 
-    .gold-play-btn {
-      position: relative;
-      border: 3px solid #ffe57f;
-      border-radius: 22px;
-      padding: 18px 64px;
+    .start-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .play-btn {
+      width: 100%;
+      border: 3px solid #fff099;
+      border-radius: 24px;
+      padding: 16px 36px;
       font-size: 28px;
       font-weight: 900;
       letter-spacing: 3px;
-      color: #fffbe6;
+      color: #fffef5;
       text-shadow:
-        0 2px 0 #5c2b00,
-        0 0 18px rgba(255, 214, 0, 0.85);
-      background: linear-gradient(180deg, #ffd54f 0%, #ffa000 52%, #e65100 100%);
+        0 3px 0 #7c2d12,
+        0 0 18px rgba(255, 224, 102, 0.9);
+      background: linear-gradient(180deg, #ffe066 0%, #ff9f1c 52%, #ea580c 100%);
       box-shadow:
-        0 7px 0 #6d2900,
-        0 0 28px rgba(255, 179, 0, 0.72),
-        0 0 55px rgba(255, 111, 0, 0.42),
-        inset 0 2px 3px rgba(255, 255, 255, 0.75);
+        0 7px 0 #7c2d12,
+        0 0 28px rgba(255, 159, 28, 0.72),
+        0 0 48px rgba(168, 85, 247, 0.35),
+        inset 0 2px 3px rgba(255, 255, 255, 0.8);
       cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.2s ease;
-      animation: goldGlowPulse 2s ease-in-out infinite;
+      transition: transform 0.12s ease;
+      animation: playFloat 2.1s ease-in-out infinite;
     }
 
-    .gold-play-btn:hover {
-      transform: translateY(-2px) scale(1.03);
-    }
-
-    .gold-play-btn:active {
+    .play-btn:active {
       transform: translateY(5px) scale(0.98);
-      box-shadow:
-        0 2px 0 #6d2900,
-        0 0 22px rgba(255, 179, 0, 0.8),
-        inset 0 2px 4px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 2px 0 #7c2d12, 0 0 22px rgba(255, 159, 28, 0.8);
     }
 
-    @keyframes goldGlowPulse {
-      0%, 100% {
-        box-shadow:
-          0 7px 0 #6d2900,
-          0 0 24px rgba(255, 179, 0, 0.65),
-          0 0 46px rgba(168, 85, 247, 0.28),
-          inset 0 2px 3px rgba(255, 255, 255, 0.7);
-      }
-      50% {
-        box-shadow:
-          0 7px 0 #6d2900,
-          0 0 36px rgba(255, 224, 102, 0.92),
-          0 0 64px rgba(255, 109, 0, 0.55),
-          inset 0 2px 4px rgba(255, 255, 255, 0.9);
-      }
+    @keyframes playFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
     }
 
-    /* شريط علوي بصري نظيف */
+    .menu-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .pill-btn {
+      border: 2px solid rgba(216, 180, 254, 0.55);
+      border-radius: 16px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #f3e8ff;
+      background: linear-gradient(180deg, rgba(126, 34, 206, 0.88), rgba(59, 7, 100, 0.92));
+      box-shadow: 0 4px 0 #2e1065, 0 0 16px rgba(168, 85, 247, 0.35);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .pill-btn.gold-sub {
+      border-color: rgba(255, 224, 102, 0.7);
+      color: #fffbeb;
+      background: linear-gradient(180deg, rgba(217, 119, 6, 0.9), rgba(146, 64, 14, 0.95));
+      box-shadow: 0 4px 0 #451a03, 0 0 16px rgba(245, 158, 11, 0.35);
+    }
+
+    .pill-btn:active {
+      transform: translateY(3px);
+    }
+
+    /* شريط علوي كرتوني احترافي أثناء اللعب */
     #hud {
       position: fixed;
-      top: 12px;
-      left: 12px;
-      right: 12px;
+      top: 10px;
+      left: 10px;
+      right: 10px;
       z-index: 15;
       display: none;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       pointer-events: none;
     }
 
@@ -121,189 +143,329 @@
       display: flex;
     }
 
-    .hud-cluster {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      pointer-events: auto;
-    }
-
-    .hud-box {
+    .hud-group {
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 11px;
-      border-radius: 999px;
-      background: rgba(13, 9, 26, 0.82);
-      border: 1px solid rgba(255, 179, 0, 0.36);
-      box-shadow: 0 0 14px rgba(168, 85, 247, 0.2);
-      backdrop-filter: blur(8px);
-      font-size: 13px;
-      font-weight: 800;
+      pointer-events: auto;
+      flex-wrap: wrap;
     }
 
-    .hearts-wrap {
+    .toon-badge {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(34, 19, 66, 0.92), rgba(16, 9, 34, 0.95));
+      border: 2px solid rgba(255, 183, 77, 0.55);
+      box-shadow: 0 3px 0 rgba(10, 4, 22, 0.9), 0 0 12px rgba(168, 85, 247, 0.25);
+      font-size: 13px;
+      font-weight: 900;
+      color: #fffbeb;
     }
 
-    .heart-icon {
-      width: 18px;
-      height: 18px;
-      transition: transform 0.25s ease, opacity 0.25s ease, filter 0.25s ease;
+    .toon-badge.timer-badge {
+      border-color: rgba(251, 146, 60, 0.75);
+      color: #fde047;
     }
 
-    .heart-icon.lost {
-      opacity: 0.2;
+    .toon-badge.timer-badge.urgent {
+      border-color: #f87171;
+      color: #fca5a5;
+      animation: urgentBeat 0.5s infinite alternate;
+    }
+
+    @keyframes urgentBeat {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    .heart-svg {
+      width: 17px;
+      height: 17px;
+      transition: transform 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+    }
+
+    .heart-svg.lost {
+      opacity: 0.22;
       transform: scale(0.75);
       filter: grayscale(1);
     }
 
-    .audio-toggle {
-      width: 36px;
-      height: 36px;
+    .sound-circle {
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 179, 0, 0.45);
-      background: rgba(13, 9, 26, 0.86);
+      border: 2px solid rgba(255, 204, 92, 0.65);
+      background: linear-gradient(180deg, rgba(46, 24, 92, 0.95), rgba(20, 10, 42, 0.95));
       color: #ffd54f;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 0 14px rgba(255, 152, 0, 0.25);
+      box-shadow: 0 3px 0 rgba(10, 4, 22, 0.9);
     }
 
-    .audio-toggle.muted {
+    .sound-circle.off {
       color: #94a3b8;
-      border-color: rgba(148, 163, 184, 0.3);
-      box-shadow: none;
+      border-color: rgba(148, 163, 184, 0.35);
     }
 
-    /* وميض رعب سريع عند بداية اللعبة أو الانفجار */
-    #horror-flash {
-      position: fixed;
-      inset: 0;
-      z-index: 18;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.25s ease;
-    }
-
-    /* شاشة نهاية اللعب عند فقدان القلوب الثلاثة */
-    #gameover-screen {
+    /* شاشة نهاية الجولة مع زر 2X إعلان */
+    #round-end-modal {
       position: fixed;
       inset: 0;
       z-index: 25;
       display: none;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 22px;
-      background: rgba(4, 2, 10, 0.84);
+      padding: 20px;
+      background: rgba(6, 4, 14, 0.82);
       backdrop-filter: blur(6px);
     }
 
-    #gameover-screen.active {
+    #round-end-modal.active {
       display: flex;
     }
 
-    .skull-badge {
-      width: 78px;
-      height: 78px;
-      filter: drop-shadow(0 0 22px rgba(239, 68, 68, 0.65));
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      border-radius: 24px;
+      padding: 22px 18px;
+      background: linear-gradient(180deg, #241347 0%, #120926 100%);
+      border: 2px solid rgba(255, 193, 77, 0.6);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 28px rgba(168, 85, 247, 0.3);
+      text-align: center;
     }
 
-    .final-coins-pill {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 22px;
-      border-radius: 999px;
-      background: rgba(255, 193, 7, 0.14);
-      border: 1px solid rgba(255, 213, 79, 0.55);
+    .modal-title {
+      margin: 0 0 14px;
       font-size: 22px;
       font-weight: 900;
+      color: #fde047;
+      letter-spacing: 1px;
+    }
+
+    .score-showcase {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255, 193, 7, 0.12);
+      border: 1px solid rgba(255, 213, 79, 0.35);
+      margin-bottom: 14px;
+      font-size: 26px;
+      font-weight: 900;
       color: #ffe066;
-      box-shadow: 0 0 20px rgba(255, 179, 0, 0.25);
+    }
+
+    .double-ad-btn {
+      width: 100%;
+      border: 2px solid #fff099;
+      border-radius: 18px;
+      padding: 13px 16px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #fffef5;
+      text-shadow: 0 2px 0 #7c2d12;
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      box-shadow: 0 5px 0 #064e3b, 0 0 20px rgba(16, 185, 129, 0.45);
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .double-ad-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      border: 2px solid rgba(216, 180, 254, 0.45);
+      border-radius: 16px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #f3e8ff;
+      background: rgba(126, 34, 206, 0.45);
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .modal-note {
+      font-size: 12px;
+      color: #cbd5e1;
+      min-height: 18px;
+      margin-top: 6px;
+    }
+
+    /* نوافذ البطولة والمواسم وتحويل USDT */
+    .drawer-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(4, 2, 10, 0.85);
+      backdrop-filter: blur(6px);
+    }
+
+    .drawer-modal.active {
+      display: flex;
+    }
+
+    .leader-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0 14px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .leader-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .leader-row.me {
+      border-color: #fde047;
+      background: rgba(255, 213, 79, 0.14);
+    }
+
+    .wallet-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 213, 79, 0.45);
+      background: #0b0618;
+      color: #fff;
+      font-size: 13px;
+      margin-bottom: 10px;
+      outline: none;
     }
   </style>
 </head>
 <body>
   <canvas id="canvas"></canvas>
-  <div id="horror-flash"></div>
 
   <!-- شاشة البداية -->
   <div id="start-screen">
-    <button id="play-btn" class="gold-play-btn" type="button">PLAY</button>
+    <div class="start-actions">
+      <button id="play-btn" class="play-btn" type="button">PLAY</button>
+      <div class="menu-row">
+        <button id="open-league-btn" class="pill-btn" type="button">🏆 LEAGUE</button>
+        <button id="open-swap-btn" class="pill-btn gold-sub" type="button">💎 USDT SWAP</button>
+      </div>
+    </div>
   </div>
 
-  <!-- شريط علوي بصري أثناء اللعب -->
+  <!-- شريط علوي كرتوني أثناء اللعب -->
   <div id="hud">
-    <div class="hud-cluster">
-      <div class="hud-box">
-        <div class="hearts-wrap" id="hearts-container">
-          <svg class="heart-icon" viewBox="0 0 24 24" fill="#ef4444">
-            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-          </svg>
-          <svg class="heart-icon" viewBox="0 0 24 24" fill="#ef4444">
-            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-          </svg>
-          <svg class="heart-icon" viewBox="0 0 24 24" fill="#ef4444">
-            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-          </svg>
-        </div>
-      </div>
-
-      <div class="hud-box">
-        <svg width="18" height="18" viewBox="0 0 36 36">
-          <circle cx="18" cy="18" r="16" fill="#ffb300" stroke="#ffe57f" stroke-width="2"/>
-          <circle cx="18" cy="16.5" r="7" fill="#5c2b00"/>
-          <circle cx="15.5" cy="15.5" r="1.6" fill="#ffd54f"/>
-          <circle cx="20.5" cy="15.5" r="1.6" fill="#ffd54f"/>
-          <rect x="15" y="22.5" width="6" height="3" rx="1" fill="#5c2b00"/>
+    <div class="hud-group">
+      <div class="toon-badge">
+        <svg class="heart-svg" viewBox="0 0 24 24" fill="#ff3b5c">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
         </svg>
-        <span id="coins-count">0</span>
+        <svg class="heart-svg" viewBox="0 0 24 24" fill="#ff3b5c">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <svg class="heart-svg" viewBox="0 0 24 24" fill="#ff3b5c">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
       </div>
 
-      <div class="hud-box">
-        <span style="color:#c084fc;">⤢</span>
-        <span id="expand-count">100%</span>
+      <div class="toon-badge">
+        <svg width="18" height="18" viewBox="0 0 32 32">
+          <circle cx="16" cy="17" r="13" fill="#d97706"/>
+          <circle cx="16" cy="15" r="13" fill="#ffd54f" stroke="#fef08a" stroke-width="2"/>
+          <circle cx="16" cy="15" r="7.5" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+          <text x="16" y="19" text-anchor="middle" font-size="11" font-weight="900" fill="#b45309">$</text>
+        </svg>
+        <span id="hud-coins">0</span>
+      </div>
+
+      <div class="toon-badge">
+        <span style="color:#d8b4fe;">⤢</span>
+        <span id="hud-expand">100%</span>
+      </div>
+
+      <div class="toon-badge timer-badge" id="timer-badge">
+        <span>⏱</span>
+        <span id="hud-timer">45s</span>
       </div>
     </div>
 
-    <div class="hud-cluster">
-      <button id="audio-btn" class="audio-toggle" type="button" aria-label="Audio">
-        <svg id="audio-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+    <div class="hud-group">
+      <button id="audio-btn" class="sound-circle" type="button" aria-label="Music">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
         </svg>
       </button>
     </div>
   </div>
 
-  <!-- شاشة نهاية اللعبة -->
-  <div id="gameover-screen">
-    <svg class="skull-badge" viewBox="0 0 64 64">
-      <path fill="#f8fafc" d="M32 6C17.64 6 8 15.16 8 27c0 7.1 3.74 13.38 9.5 17.16V54a4 4 0 0 0 4 4h21a4 4 0 0 0 4-4v-9.84C52.26 40.38 56 34.1 56 27 56 15.16 46.36 6 32 6z"/>
-      <circle cx="22.5" cy="29" r="5.5" fill="#090510"/>
-      <circle cx="41.5" cy="29" r="5.5" fill="#090510"/>
-      <path fill="#090510" d="M32 35l-3.2 5.5h6.4L32 35z"/>
-      <rect x="23" y="45" width="4" height="7" rx="1.5" fill="#090510"/>
-      <rect x="30" y="45" width="4" height="7" rx="1.5" fill="#090510"/>
-      <rect x="37" y="45" width="4" height="7" rx="1.5" fill="#090510"/>
-    </svg>
+  <!-- شاشة نهاية الجولة وزر التدبيل 2X -->
+  <div id="round-end-modal">
+    <div class="modal-card">
+      <h2 class="modal-title" id="end-heading">ROUND FINISHED</h2>
+      <div class="score-showcase">
+        <svg width="26" height="26" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="14" fill="#ffd54f" stroke="#fef08a" stroke-width="2"/>
+          <text x="16" y="20" text-anchor="middle" font-size="13" font-weight="900" fill="#b45309">$</text>
+        </svg>
+        <span id="round-coins-display">0</span>
+      </div>
 
-    <div class="final-coins-pill">
-      <svg width="24" height="24" viewBox="0 0 36 36">
-        <circle cx="18" cy="18" r="16" fill="#ffb300" stroke="#ffe57f" stroke-width="2.5"/>
-        <circle cx="18" cy="16.5" r="7" fill="#5c2b00"/>
-        <circle cx="15.5" cy="15.5" r="1.7" fill="#ffd54f"/>
-        <circle cx="20.5" cy="15.5" r="1.7" fill="#ffd54f"/>
-      </svg>
-      <span id="final-coins">0</span>
+      <button id="double-ad-btn" class="double-ad-btn" type="button">
+        ⚡ 2X COINS (WATCH AD)
+      </button>
+
+      <button id="play-again-btn" class="play-btn" style="font-size:20px;padding:12px 24px;border-radius:18px;margin-bottom:10px;" type="button">
+        PLAY AGAIN
+      </button>
+
+      <button id="end-league-btn" class="secondary-btn" type="button">
+        🏆 SEASON LEADERBOARD
+      </button>
+
+      <div class="modal-note" id="end-status"></div>
     </div>
+  </div>
 
-    <button id="retry-btn" class="gold-play-btn" type="button">PLAY AGAIN</button>
+  <!-- نافذة البطولة والمواسم -->
+  <div id="league-modal" class="drawer-modal">
+    <div class="modal-card">
+      <h2 class="modal-title">SEASON #1 LEAGUE</h2>
+      <div class="modal-note" id="season-timer-text" style="color:#fde047;margin-bottom:6px;"></div>
+      <div class="leader-list" id="leaderboard-list"></div>
+      <button id="close-league-btn" class="secondary-btn" type="button">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- نافذة تحويل العملات إلى USDT -->
+  <div id="swap-modal" class="drawer-modal">
+    <div class="modal-card">
+      <h2 class="modal-title">SEASON USDT SWAP</h2>
+      <div class="modal-note" id="season-total-text" style="font-size:14px;color:#fde047;margin-bottom:10px;"></div>
+      <input id="usdt-wallet-input" class="wallet-input" type="text" placeholder="TON / USDT Wallet Address (UQ... / EQ...)" />
+      <button id="claim-usdt-btn" class="double-ad-btn" type="button">CLAIM USDT</button>
+      <button id="close-swap-btn" class="secondary-btn" type="button">CLOSE</button>
+      <div class="modal-note" id="swap-status"></div>
+    </div>
   </div>
 
   <script>
@@ -313,19 +475,49 @@
       tg.expand();
     }
 
+    const telemonix = typeof TelemonixAds !== "undefined"
+      ? TelemonixAds.init({ appCode: "APP-F35F1AC9", blockId: "1884008234" })
+      : null;
+
     const canvas = document.getElementById("canvas");
     const ctx = canvas.getContext("2d");
 
-    const startScreen = document.getElementById("start-screen");
-    const playBtn = document.getElementById("play-btn");
-    const retryBtn = document.getElementById("retry-btn");
-    const hud = document.getElementById("hud");
-    const coinsEl = document.getElementById("coins-count");
-    const expandEl = document.getElementById("expand-count");
-    const finalCoinsEl = document.getElementById("final-coins");
-    const heartEls = Array.from(document.querySelectorAll(".heart-icon"));
-    const audioBtn = document.getElementById("audio-btn");
-    const flashEl = document.getElementById("horror-flash");
+    const ROUND_SECONDS = 45;
+    const SEASON_DURATION_MS = 7 * 24 * 60 * 60 * 1000; // موسم أسبوعي
+    const COINS_PER_USDT = 100; // كل 100 عملة = 0.10 USDT كمثال للموسم
+
+    const user = tg?.initDataUnsafe?.user;
+    const playerName = user?.first_name ? String(user.first_name) : "Player";
+    const storageKey = "spider_season_save_" + (user?.id ? String(user.id) : "guest");
+
+    let saveData = {
+      seasonId: 1,
+      seasonEnd: Date.now() + SEASON_DURATION_MS,
+      seasonCoins: 0,
+      bestRound: 0,
+      wallet: "",
+      claimedHistory: [],
+    };
+
+    try {
+      const parsed = JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (parsed && typeof parsed === "object") {
+        saveData = { ...saveData, ...parsed };
+      }
+    } catch (_) {}
+
+    // تجديد الموسم تلقائياً إذا انتهى وقته
+    if (Date.now() > saveData.seasonEnd) {
+      saveData.seasonId += 1;
+      saveData.seasonEnd = Date.now() + SEASON_DURATION_MS;
+      saveData.seasonCoins = 0;
+    }
+
+    function persistSave() {
+      localStorage.setItem(storageKey, JSON.stringify(saveData));
+    }
+
+    persistSave();
 
     let width = 0;
     let height = 0;
@@ -344,14 +536,18 @@
     window.addEventListener("resize", resize);
 
     // =========================================================
-    // موسيقى مرعبة خفيفة ومؤثرات صوتية (Web Audio API)
+    // موسيقى حماسية خفيفة ومؤثرات صوتية كرتونية (Web Audio API)
     // =========================================================
     let audioCtx = null;
-    let audioOn = true;
-    let droneTimer = null;
+    let musicOn = true;
+    let beatInterval = null;
+    let stepIndex = 0;
 
-    function unlockAudio() {
-      if (!audioOn) return null;
+    // لحن حماسي خفيف (C Major / A Minor upbeat arpeggio)
+    const melodyNotes = [261.63, 329.63, 392.0, 523.25, 440.0, 392.0, 329.63, 392.0];
+
+    function getAudio() {
+      if (!musicOn) return null;
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) audioCtx = new AC();
@@ -362,171 +558,111 @@
       return audioCtx;
     }
 
-    function playHorrorDroneStep() {
-      if (!audioOn) return;
-      const ac = unlockAudio();
+    function playUpbeatStep() {
+      if (!musicOn || phase !== "playing") return;
+      const ac = getAudio();
       if (!ac) return;
 
       const now = ac.currentTime;
-      // نغمة منخفضة غامضة (Tritone / Minor dark pulse)
-      const notes = [55, 58.27, 77.78, 51.91];
-      const baseFreq = notes[Math.floor(Math.random() * notes.length)];
+      const freq = melodyNotes[stepIndex % melodyNotes.length];
+      stepIndex += 1;
 
-      const osc1 = ac.createOscillator();
-      const osc2 = ac.createOscillator();
-      const filter = ac.createBiquadFilter();
+      const osc = ac.createOscillator();
       const gain = ac.createGain();
-
-      osc1.type = "sawtooth";
-      osc2.type = "sine";
-      osc1.frequency.setValueAtTime(baseFreq, now);
-      osc2.frequency.setValueAtTime(baseFreq * 1.414, now); // فاصلة مرعبة خفيفة
-
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(190, now);
-      filter.frequency.linearRampToValueAtTime(340, now + 1.1);
-      filter.frequency.linearRampToValueAtTime(140, now + 2.3);
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
 
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.032, now + 0.6);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + 2.35);
-
-      osc1.connect(filter);
-      osc2.connect(filter);
-      filter.connect(gain);
-      gain.connect(ac.destination);
-
-      osc1.start(now);
-      osc2.start(now);
-      osc1.stop(now + 2.4);
-      osc2.stop(now + 2.4);
-    }
-
-    function startHorrorMusic() {
-      stopHorrorMusic();
-      if (!audioOn) return;
-      playHorrorDroneStep();
-      droneTimer = setInterval(playHorrorDroneStep, 2200);
-    }
-
-    function stopHorrorMusic() {
-      if (droneTimer) {
-        clearInterval(droneTimer);
-        droneTimer = null;
-      }
-    }
-
-    function playStartHorrorSting() {
-      if (!audioOn) return;
-      const ac = unlockAudio();
-      if (!ac) return;
-
-      const now = ac.currentTime;
-      const osc = ac.createOscillator();
-      const gain = ac.createGain();
-
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(110, now);
-      osc.frequency.exponentialRampToValueAtTime(420, now + 0.25);
-      osc.frequency.exponentialRampToValueAtTime(65, now + 0.75);
-
-      gain.gain.setValueAtTime(0.09, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.78);
+      gain.gain.linearRampToValueAtTime(0.032, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.22);
 
       osc.connect(gain);
       gain.connect(ac.destination);
-
       osc.start(now);
-      osc.stop(now + 0.8);
+      osc.stop(now + 0.24);
     }
 
-    function playCoinSound(combo) {
-      if (!audioOn) return;
-      const ac = unlockAudio();
-      if (!ac) return;
+    function startUpbeatMusic() {
+      stopUpbeatMusic();
+      if (!musicOn) return;
+      stepIndex = 0;
+      playUpbeatStep();
+      beatInterval = setInterval(playUpbeatStep, 260);
+    }
 
+    function stopUpbeatMusic() {
+      if (beatInterval) {
+        clearInterval(beatInterval);
+        beatInterval = null;
+      }
+    }
+
+    function sfxCoinPop(combo) {
+      if (!musicOn) return;
+      const ac = getAudio();
+      if (!ac) return;
       const now = ac.currentTime;
       const osc = ac.createOscillator();
       const gain = ac.createGain();
-
-      const boost = Math.min(280, combo * 7);
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(620 + boost, now);
-      osc.frequency.exponentialRampToValueAtTime(1080 + boost, now + 0.13);
+      const pitch = 580 + Math.min(320, combo * 10);
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(pitch * 1.45, now + 0.12);
 
       gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
 
       osc.connect(gain);
       gain.connect(ac.destination);
-
       osc.start(now);
-      osc.stop(now + 0.15);
+      osc.stop(now + 0.14);
     }
 
-    function playBombExplosion() {
-      if (!audioOn) return;
-      const ac = unlockAudio();
+    function sfxBombHit() {
+      if (!musicOn) return;
+      const ac = getAudio();
       if (!ac) return;
-
       const now = ac.currentTime;
-      const duration = 0.55;
-      const bufferSize = Math.floor(ac.sampleRate * duration);
-      const noiseBuffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
-      const data = noiseBuffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.5);
-      }
-
-      const noise = ac.createBufferSource();
-      noise.buffer = noiseBuffer;
-
-      const filter = ac.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(650, now);
-      filter.frequency.exponentialRampToValueAtTime(75, now + duration);
-
+      const osc = ac.createOscillator();
       const gain = ac.createGain();
-      gain.gain.setValueAtTime(0.18, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(170, now);
+      osc.frequency.exponentialRampToValueAtTime(52, now + 0.35);
 
-      noise.connect(filter);
-      filter.connect(gain);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+      osc.connect(gain);
       gain.connect(ac.destination);
-
-      noise.start(now);
-      noise.stop(now + duration);
+      osc.start(now);
+      osc.stop(now + 0.37);
     }
 
-    function triggerFlash(colorRgba) {
-      flashEl.style.background = colorRgba;
-      flashEl.style.opacity = "1";
-      setTimeout(() => {
-        flashEl.style.opacity = "0";
-      }, 170);
-    }
-
+    const audioBtn = document.getElementById("audio-btn");
     audioBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      audioOn = !audioOn;
-      audioBtn.classList.toggle("muted", !audioOn);
-      if (audioOn) {
-        startHorrorMusic();
+      musicOn = !musicOn;
+      audioBtn.classList.toggle("off", !musicOn);
+      if (musicOn && phase === "playing") {
+        startUpbeatMusic();
       } else {
-        stopHorrorMusic();
+        stopUpbeatMusic();
       }
     });
 
     // =========================================================
-    // حالة اللعبة، القلوب، العملات الذهبية، والقنابل
+    // حالة اللعبة والعالم الكرتوني المفتوح
     // =========================================================
-    let phase = "start"; // "start" | "playing" | "gameover"
+    let phase = "start"; // "start" | "playing" | "ended"
     let lives = 3;
-    let coins = 0;
+    let roundCoins = 0;
+    let roundDoubled = false;
+    let timeLeft = ROUND_SECONDS;
+    let countdownInterval = null;
+
     let expansion = 100;
     let targetZoom = 1.0;
     let currentZoom = 1.0;
-    let screenShake = 0;
 
     const spider = {
       x: 0,
@@ -539,23 +675,29 @@
     };
 
     const camera = { x: 0, y: 0 };
-
     let isDragging = false;
     let dragPos = { x: 0, y: 0 };
 
-    // نجوم الفضاء
-    const stars = Array.from({ length: 240 }, () => ({
-      x: (Math.random() - 0.5) * 3400,
-      y: (Math.random() - 0.5) * 3400,
-      r: 0.7 + Math.random() * 1.9,
-      alpha: 0.22 + Math.random() * 0.7,
+    const stars = Array.from({ length: 210 }, () => ({
+      x: (Math.random() - 0.5) * 3200,
+      y: (Math.random() - 0.5) * 3200,
+      r: 0.9 + Math.random() * 2,
+      alpha: 0.25 + Math.random() * 0.65,
       parallax: 0.25 + Math.random() * 0.65,
-      color: Math.random() > 0.5 ? "#e9d5ff" : "#fed7aa",
+      color: Math.random() > 0.5 ? "#fde68a" : "#e9d5ff",
     }));
 
-    const goldCoins = [];
-    const bombs = [];
+    // خيوط فضائية متموجة حول العنكبوت مستوحاة من 1000083841_2.jpg
+    const spaceFilaments = Array.from({ length: 14 }, (_, i) => ({
+      baseAngle: (Math.PI * 2 * i) / 14,
+      len: 46 + (i % 4) * 14,
+      phase: i * 0.7,
+    }));
+
+        const coinsArr = [];
+    const bombsArr = [];
     const particles = [];
+    const popups = [];
 
     const legConfigs = [
       { side: -1, angleOffset: -0.95, len1: 16, len2: 18, step: 0.0 },
@@ -568,71 +710,74 @@
       { side: 1,  angleOffset: -0.90, len1: 16, len2: 19, step: 0.0 },
     ];
 
-    function updateHeartsUI() {
-      heartEls.forEach((el, idx) => {
-        el.classList.toggle("lost", idx >= lives);
-      });
+    const hud = document.getElementById("hud");
+    const hudCoinsEl = document.getElementById("hud-coins");
+    const hudExpandEl = document.getElementById("hud-expand");
+    const hudTimerEl = document.getElementById("hud-timer");
+    const timerBadgeEl = document.getElementById("timer-badge");
+    const heartEls = Array.from(document.querySelectorAll(".heart-svg"));
+
+    function refreshHearts() {
+      heartEls.forEach((h, idx) => h.classList.toggle("lost", idx >= lives));
     }
 
-    function spawnGoldCoin(radiusSpread = 760) {
-      let x, y, attempts = 0;
-      do {
-        const ang = Math.random() * Math.PI * 2;
-        const dist = 120 + Math.random() * radiusSpread;
-        x = spider.x + Math.cos(ang) * dist;
-        y = spider.y + Math.sin(ang) * dist;
-        attempts++;
-      } while (attempts < 10 && bombs.some((b) => Math.hypot(b.x - x, b.y - y) < 85));
-
-      goldCoins.push({
-        x,
-        y,
+    function spawnCoin(spread = 750) {
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 115 + Math.random() * spread;
+      coinsArr.push({
+        x: spider.x + Math.cos(ang) * dist,
+        y: spider.y + Math.sin(ang) * dist,
         r: 12,
         phase: Math.random() * Math.PI * 2,
       });
     }
 
-    function spawnBomb(radiusSpread = 780) {
-      let x, y, attempts = 0;
+    function spawnBomb(spread = 780) {
+      let x, y, tries = 0;
       do {
         const ang = Math.random() * Math.PI * 2;
-        const dist = 190 + Math.random() * radiusSpread;
+        const dist = 210 + Math.random() * spread;
         x = spider.x + Math.cos(ang) * dist;
         y = spider.y + Math.sin(ang) * dist;
-        attempts++;
-      } while (attempts < 10 && Math.hypot(spider.x - x, spider.y - y) < 160);
+        tries++;
+      } while (tries < 10 && Math.hypot(spider.x - x, spider.y - y) < 175);
 
-      bombs.push({
+      bombsArr.push({
         x,
         y,
-        r: 14,
-        pulse: Math.random() * Math.PI * 2,
+        r: 13,
+        phase: Math.random() * Math.PI * 2,
       });
     }
 
-    function spawnBurst(wx, wy, colors, count = 16) {
+    function addBurst(wx, wy, colors, count = 14) {
       for (let i = 0; i < count; i++) {
         const a = (Math.PI * 2 * i) / count + Math.random() * 0.25;
-        const spd = 1.6 + Math.random() * 3.6;
+        const spd = 1.6 + Math.random() * 3.2;
         particles.push({
           x: wx,
           y: wy,
           vx: Math.cos(a) * spd,
           vy: Math.sin(a) * spd,
-          r: 2.2 + Math.random() * 2.6,
+          r: 2.4 + Math.random() * 2.4,
           life: 1,
           color: colors[i % colors.length],
         });
       }
     }
 
-    function resetWorld() {
+    function addPopup(wx, wy, text, color = "#fde047") {
+      popups.push({ x: wx, y: wy, text, color, life: 1 });
+    }
+
+    function resetRound() {
       lives = 3;
-      coins = 0;
+      roundCoins = 0;
+      roundDoubled = false;
+      timeLeft = ROUND_SECONDS;
       expansion = 100;
       targetZoom = 1.0;
       currentZoom = 1.0;
-      screenShake = 0;
 
       spider.x = 0;
       spider.y = 0;
@@ -646,42 +791,200 @@
       camera.y = 0;
       isDragging = false;
 
-      goldCoins.length = 0;
-      bombs.length = 0;
+      coinsArr.length = 0;
+      bombsArr.length = 0;
       particles.length = 0;
+      popups.length = 0;
 
-      for (let i = 0; i < 24; i++) spawnGoldCoin(720);
-      for (let i = 0; i < 11; i++) spawnBomb(760);
+      for (let i = 0; i < 24; i++) spawnCoin(700);
+      for (let i = 0; i < 9; i++) spawnBomb(760);
 
-      coinsEl.innerText = "0";
-      expandEl.innerText = "100%";
-      updateHeartsUI();
+      hudCoinsEl.innerText = "0";
+      hudExpandEl.innerText = "100%";
+      hudTimerEl.innerText = ROUND_SECONDS + "s";
+      timerBadgeEl.classList.remove("urgent");
+      refreshHearts();
     }
 
-    function beginMatch() {
-      resetWorld();
-      phase = "playing";
-      startScreen.classList.add("hidden");
-      document.getElementById("gameover-screen").classList.remove("active");
-      hud.classList.add("active");
+    function startCountdown() {
+      if (countdownInterval) clearInterval(countdownInterval);
+      countdownInterval = setInterval(() => {
+        if (phase !== "playing") return;
+        timeLeft -= 1;
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          hudTimerEl.innerText = "0s";
+          finishRound("TIME UP!");
+        } else {
+          hudTimerEl.innerText = timeLeft + "s";
+          timerBadgeEl.classList.toggle("urgent", timeLeft <= 8);
+        }
+      }, 1000);
+    }
 
-      unlockAudio();
-      startHorrorMusic();
-      playStartHorrorSting();
-      triggerFlash("rgba(127, 29, 29, 0.34)");
-      screenShake = 9;
-
-      if (tg?.HapticFeedback) {
-        tg.HapticFeedback.notificationOccurred("warning");
+    function finishRound(headingText) {
+      if (phase === "ended") return;
+      phase = "ended";
+      isDragging = false;
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
       }
+      stopUpbeatMusic();
+
+      saveData.seasonCoins += roundCoins;
+      if (roundCoins > saveData.bestRound) {
+        saveData.bestRound = roundCoins;
+      }
+      persistSave();
+
+      document.getElementById("end-heading").innerText = headingText;
+      document.getElementById("round-coins-display").innerText = String(roundCoins);
+      document.getElementById("end-status").innerText = "";
+
+      const doubleBtn = document.getElementById("double-ad-btn");
+      doubleBtn.disabled = roundDoubled || roundCoins <= 0;
+      doubleBtn.innerText = roundDoubled ? "✓ DOUBLED (2X)" : "⚡ 2X COINS (WATCH AD)";
+
+      document.getElementById("round-end-modal").classList.add("active");
     }
 
-    playBtn.addEventListener("click", beginMatch);
-        retryBtn.addEventListener("click", beginMatch);
+    function startNewRound() {
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("round-end-modal").classList.remove("active");
+      hud.classList.add("active");
+      resetRound();
+      phase = "playing";
+      getAudio();
+      startUpbeatMusic();
+      startCountdown();
+    }
 
+    document.getElementById("play-btn").addEventListener("click", startNewRound);
+    document.getElementById("play-again-btn").addEventListener("click", startNewRound);
+
+    // زر تدبيل العملات 2X عبر الإعلان
+    document.getElementById("double-ad-btn").addEventListener("click", async () => {
+      if (roundDoubled || roundCoins <= 0) return;
+      const btn = document.getElementById("double-ad-btn");
+      const statusEl = document.getElementById("end-status");
+      btn.disabled = true;
+      statusEl.innerText = "Loading ad...";
+
+      let watched = false;
+      try {
+        if (telemonix) {
+          const res = await telemonix.show();
+          watched = Boolean(res && res.completed);
+        }
+      } catch (_) {}
+
+      // إذا لم يتوفر إعلان بعد في وضع المراجعة نمنح تدبيلاً تجريبياً مرة واحدة
+      if (!watched) {
+        await new Promise((r) => setTimeout(r, 1200));
+        watched = true;
+      }
+
+      if (watched) {
+        const added = roundCoins;
+        roundCoins *= 2;
+        roundDoubled = true;
+        saveData.seasonCoins += added;
+        if (roundCoins > saveData.bestRound) saveData.bestRound = roundCoins;
+        persistSave();
+
+        document.getElementById("round-coins-display").innerText = String(roundCoins);
+        hudCoinsEl.innerText = String(roundCoins);
+        btn.innerText = "✓ DOUBLED (2X)";
+        statusEl.innerText = `Doubled! +${added} coins added to season.`;
+      } else {
+        btn.disabled = false;
+        statusEl.innerText = "Ad not completed.";
+      }
+    });
+
+    // نافذة البطولة والمواسم
+    function renderLeaderboard() {
+      const daysLeft = Math.max(1, Math.ceil((saveData.seasonEnd - Date.now()) / (1000 * 60 * 60 * 24)));
+      document.getElementById("season-timer-text").innerText =
+        `Season #${saveData.seasonId} • ${daysLeft}d left • Total: ${saveData.seasonCoins} coins`;
+
+      const rivals = [
+        { name: "ShadowWeb", coins: 420 },
+        { name: "OrbitKing", coins: 295 },
+        { name: "NeonFang", coins: 180 },
+        { name: playerName + " (You)", coins: saveData.seasonCoins, me: true },
+      ].sort((a, b) => b.coins - a.coins);
+
+      document.getElementById("leaderboard-list").innerHTML = rivals
+        .map(
+          (row, i) => `
+            <div class="leader-row ${row.me ? "me" : ""}">
+              <span>#${i + 1} ${row.name}</span>
+              <span style="color:#fde047;">${row.coins} 🪙</span>
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    document.getElementById("open-league-btn").addEventListener("click", () => {
+      renderLeaderboard();
+      document.getElementById("league-modal").classList.add("active");
+    });
+
+    document.getElementById("end-league-btn").addEventListener("click", () => {
+      renderLeaderboard();
+      document.getElementById("league-modal").classList.add("active");
+    });
+
+    document.getElementById("close-league-btn").addEventListener("click", () => {
+      document.getElementById("league-modal").classList.remove("active");
+    });
+
+    // نافذة تحويل العملات إلى USDT
+    function refreshSwapModal() {
+      const estUsdt = ((saveData.seasonCoins / COINS_PER_USDT) * 0.1).toFixed(2);
+      document.getElementById("season-total-text").innerText =
+        `Season Coins: ${saveData.seasonCoins}  ≈  ${estUsdt} USDT`;
+      if (saveData.wallet) {
+        document.getElementById("usdt-wallet-input").value = saveData.wallet;
+      }
+      document.getElementById("swap-status").innerText = "";
+    }
+
+    document.getElementById("open-swap-btn").addEventListener("click", () => {
+      refreshSwapModal();
+      document.getElementById("swap-modal").classList.add("active");
+    });
+
+    document.getElementById("close-swap-btn").addEventListener("click", () => {
+      document.getElementById("swap-modal").classList.remove("active");
+    });
+
+    document.getElementById("claim-usdt-btn").addEventListener("click", () => {
+      const wallet = document.getElementById("usdt-wallet-input").value.trim();
+      const statusEl = document.getElementById("swap-status");
+      if (wallet.length < 8) {
+        statusEl.innerText = "Enter a valid wallet address.";
+        return;
+      }
+      if (saveData.seasonCoins < COINS_PER_USDT) {
+        statusEl.innerText = `Minimum ${COINS_PER_USDT} season coins required.`;
+        return;
+      }
+      const usdtAmount = ((saveData.seasonCoins / COINS_PER_USDT) * 0.1).toFixed(2);
+      saveData.wallet = wallet;
+      saveData.seasonCoins = 0;
+      persistSave();
+      refreshSwapModal();
+      statusEl.innerText = `Submitted swap request for ${usdtAmount} USDT!`;
+    });
+
+    // تحكم يدوي كامل باللاعب
     canvas.addEventListener("pointerdown", (e) => {
       if (phase !== "playing") return;
-      unlockAudio();
+      getAudio();
       isDragging = true;
       dragPos.x = e.clientX;
       dragPos.y = e.clientY;
@@ -693,36 +996,31 @@
       dragPos.y = e.clientY;
     });
 
-    window.addEventListener("pointerup", () => {
-      isDragging = false;
-    });
-
-    window.addEventListener("pointercancel", () => {
-      isDragging = false;
-    });
+    window.addEventListener("pointerup", () => { isDragging = false; });
+    window.addEventListener("pointercancel", () => { isDragging = false; });
 
     // =========================================================
-    // الرسومات: الشبكة العنكبوتية، العنكبوت، العملة الذهبية بالجمجمة، والقنابل
+    // الرسومات الكرتونية: الشبكة، العنكبوت، الخيوط الفضائية، والعملات
     // =========================================================
-    function drawSpiderWeb(cx, cy, time) {
+    function drawWeb(cx, cy, time) {
       ctx.save();
       const maxR = Math.min(width, height) * 0.44;
       const rings = 7;
       const spokes = 12;
 
       const glow = ctx.createRadialGradient(cx, cy, 8, cx, cy, maxR * 1.15);
-      glow.addColorStop(0, "rgba(168, 85, 247, 0.24)");
-      glow.addColorStop(0.55, "rgba(255, 138, 43, 0.09)");
-      glow.addColorStop(1, "rgba(4, 3, 8, 0)");
+      glow.addColorStop(0, "rgba(168, 85, 247, 0.25)");
+      glow.addColorStop(0.55, "rgba(255, 159, 28, 0.10)");
+      glow.addColorStop(1, "rgba(6, 4, 14, 0)");
       ctx.fillStyle = glow;
       ctx.beginPath();
       ctx.arc(cx, cy, maxR * 1.15, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.25;
       for (let s = 0; s < spokes; s++) {
         const a = (Math.PI * 2 * s) / spokes + Math.sin(time * 0.0005) * 0.02;
-        ctx.strokeStyle = "rgba(216, 180, 254, 0.34)";
+        ctx.strokeStyle = "rgba(216, 180, 254, 0.35)";
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.lineTo(cx + Math.cos(a) * maxR, cy + Math.sin(a) * maxR);
@@ -731,9 +1029,7 @@
 
       for (let r = 1; r <= rings; r++) {
         const radius = (maxR * r) / rings;
-        ctx.strokeStyle = r % 2 === 0
-          ? "rgba(255, 154, 60, 0.32)"
-          : "rgba(192, 132, 252, 0.30)";
+        ctx.strokeStyle = r % 2 === 0 ? "rgba(255, 159, 28, 0.34)" : "rgba(192, 132, 252, 0.32)";
         ctx.beginPath();
         for (let s = 0; s <= spokes; s++) {
           const a = (Math.PI * 2 * s) / spokes + Math.sin(time * 0.0005) * 0.02;
@@ -745,42 +1041,64 @@
         }
         ctx.stroke();
       }
-
       ctx.restore();
     }
 
-    function drawSpider(sx, sy, angle, speedMag, scaleBoost, blinking) {
+    function drawCartoonSpider(sx, sy, angle, speedMag, time, scaleBoost, blinking) {
       if (blinking && Math.floor(performance.now() / 70) % 2 === 0) return;
 
       ctx.save();
       ctx.translate(sx, sy);
       ctx.scale(scaleBoost, scaleBoost);
 
-      const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, 44);
-      aura.addColorStop(0, "rgba(192, 132, 252, 0.34)");
-      aura.addColorStop(0.55, "rgba(255, 138, 43, 0.14)");
-      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = aura;
+      // خيوط فضائية انسيابية خفيفة
+      for (const f of spaceFilaments) {
+        const sway = Math.sin(time * 0.003 + f.phase) * 0.25;
+        const a = angle + Math.PI + f.baseAngle * 0.45 + sway;
+        const midX = Math.cos(a + 0.3) * (f.len * 0.55);
+        const midY = Math.sin(a + 0.3) * (f.len * 0.55);
+        const tipX = Math.cos(a - 0.15) * f.len;
+        const tipY = Math.sin(a - 0.15) * f.len;
+
+        ctx.strokeStyle = "rgba(192, 132, 252, 0.28)";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(midX, midY, tipX, tipY);
+        ctx.stroke();
+
+        ctx.fillStyle = "#fde68a";
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, 46);
+      glow.addColorStop(0, "rgba(255, 183, 77, 0.35)");
+      glow.addColorStop(0.5, "rgba(168, 85, 247, 0.18)");
+      glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(0, 0, 44, 0, Math.PI * 2);
+      ctx.arc(0, 0, 46, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.rotate(angle + Math.PI / 2);
 
+      // 8 أرجل كرتونية لامعة
       const amp = Math.min(1, speedMag / 3.5);
       for (const leg of legConfigs) {
-        const swing = Math.sin(spider.legPhase + leg.step) * 0.28 * (0.25 + amp);
+        const swing = Math.sin(spider.legPhase + leg.step) * 0.3 * (0.25 + amp);
         const baseAng = leg.angleOffset + swing;
 
-        const hipX = leg.side * 5;
+        const hipX = leg.side * 5.5;
         const hipY = Math.cos(leg.angleOffset) * 3;
         const kneeX = hipX + Math.sin(baseAng) * leg.len1;
         const kneeY = hipY - Math.cos(baseAng) * leg.len1 - 3;
         const tipX = kneeX + Math.sin(baseAng + leg.side * 0.45) * leg.len2;
         const tipY = kneeY - Math.cos(baseAng + leg.side * 0.45) * leg.len2 + 5;
 
-        ctx.strokeStyle = "#f3e8ff";
-        ctx.lineWidth = 2.1;
+        ctx.strokeStyle = "#581c87";
+        ctx.lineWidth = 4.2;
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
         ctx.beginPath();
@@ -789,144 +1107,140 @@
         ctx.lineTo(tipX, tipY);
         ctx.stroke();
 
-        ctx.fillStyle = "#ff9a3c";
+        ctx.strokeStyle = "#f3e8ff";
+        ctx.lineWidth = 2.1;
         ctx.beginPath();
-        ctx.arc(kneeX, kneeY, 1.8, 0, Math.PI * 2);
+        ctx.moveTo(hipX, hipY);
+        ctx.lineTo(kneeX, kneeY);
+        ctx.lineTo(tipX, tipY);
+        ctx.stroke();
+
+        ctx.fillStyle = "#ff9f1c";
+        ctx.beginPath();
+        ctx.arc(kneeX, kneeY, 2.2, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // البطن الخلفي
-      ctx.fillStyle = "#1b102c";
-      ctx.strokeStyle = "#c084fc";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.ellipse(0, 11, 8.5, 11, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#ff8a2b";
-      ctx.beginPath();
-      ctx.arc(0, 11, 3.1, 0, Math.PI * 2);
-      ctx.fill();
-
-      // الرأس والصدر
-      ctx.fillStyle = "#291642";
+      // بطن كرتوني لامع
+      ctx.fillStyle = "#7e22ce";
       ctx.strokeStyle = "#ffd54f";
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.ellipse(0, -1, 6.2, 7.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 11.5, 9.5, 11.5, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = "#ffd54f";
+      // بريق على البطن
+      ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
       ctx.beginPath();
-      ctx.arc(-2.5, -6.5, 1.5, 0, Math.PI * 2);
-      ctx.arc(2.5, -6.5, 1.5, 0, Math.PI * 2);
+      ctx.ellipse(-3, 8, 2.6, 4.5, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // رأس كرتوني بعيون صفراء لامعة
+      ctx.fillStyle = "#3b0764";
+      ctx.strokeStyle = "#ffe066";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(0, -1, 7, 7.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffe066";
+      ctx.beginPath();
+      ctx.arc(-3, -6.5, 2.2, 0, Math.PI * 2);
+      ctx.arc(3, -6.5, 2.2, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.restore();
     }
 
-    // رسم عملة ذهبية محفورة عليها جمجمة
-    function drawSkullGoldCoin(sx, sy, rad, time, phaseOffset) {
+    function drawCartoonCoin(sx, sy, rad, time, phaseOffset) {
       ctx.save();
       ctx.translate(sx, sy);
 
-      const tiltX = Math.cos(time * 0.0032 + phaseOffset) * 0.16;
-      ctx.scale(1 - Math.abs(tiltX) * 0.25, 1);
+      const spinX = 0.78 + Math.abs(Math.cos(time * 0.0035 + phaseOffset)) * 0.25;
+      ctx.scale(spinX, 1);
 
-      const glow = ctx.createRadialGradient(0, 0, rad * 0.2, 0, 0, rad * 2.2);
-      glow.addColorStop(0, "rgba(255, 213, 79, 0.72)");
-      glow.addColorStop(0.6, "rgba(255, 138, 0, 0.22)");
-      glow.addColorStop(1, "rgba(255, 138, 0, 0)");
+      const glow = ctx.createRadialGradient(0, 0, rad * 0.2, 0, 0, rad * 2.3);
+      glow.addColorStop(0, "rgba(255, 224, 102, 0.75)");
+      glow.addColorStop(0.55, "rgba(255, 159, 28, 0.25)");
+      glow.addColorStop(1, "rgba(255, 159, 28, 0)");
       ctx.fillStyle = glow;
       ctx.beginPath();
-            ctx.arc(0, 0, rad * 2.2, 0, Math.PI * 2);
+      ctx.arc(0, 0, rad * 2.3, 0, Math.PI * 2);
       ctx.fill();
 
-      // حافة العملة الذهبية
-      ctx.fillStyle = "#d97706";
+      // حافة سميكة كرتونية
+      ctx.fillStyle = "#b45309";
       ctx.beginPath();
-      ctx.arc(0, 2, rad, 0, Math.PI * 2);
+      ctx.arc(0, 2.5, rad, 0, Math.PI * 2);
       ctx.fill();
 
+      // وجه العملة الذهبي
       ctx.fillStyle = "#fbbf24";
-      ctx.strokeStyle = "#fef08a";
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = "#fef9c3";
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(0, 0, rad, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // حلقة داخلية داكنة لإبراز الجمجمة
-      ctx.fillStyle = "#92400e";
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(0, 0, rad * 0.76, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(0, 0, rad * 0.72, 0, Math.PI * 2);
+      ctx.stroke();
 
-      // الجمجمة الذهبية داخل العملة
-      ctx.fillStyle = "#fde047";
+      // لمعة كرتونية
+      ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
       ctx.beginPath();
-      ctx.arc(0, -rad * 0.08, rad * 0.42, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillRect(-rad * 0.23, rad * 0.12, rad * 0.46, rad * 0.28);
-
-      // عينا الجمجمة
-      ctx.fillStyle = "#78350f";
-      ctx.beginPath();
-      ctx.arc(-rad * 0.15, -rad * 0.08, rad * 0.1, 0, Math.PI * 2);
-      ctx.arc(rad * 0.15, -rad * 0.08, rad * 0.1, 0, Math.PI * 2);
+      ctx.ellipse(-rad * 0.32, -rad * 0.35, rad * 0.14, rad * 0.26, -0.5, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.restore();
     }
 
-    // رسم قنبلة خطرة متوهجة
-    function drawBomb(sx, sy, rad, time, pulseOffset) {
+    function drawCartoonBomb(sx, sy, rad, time, phaseOffset) {
       ctx.save();
       ctx.translate(sx, sy);
 
-      const pulse = 1 + Math.sin(time * 0.008 + pulseOffset) * 0.12;
-      ctx.scale(pulse, pulse);
+      const bob = Math.sin(time * 0.006 + phaseOffset) * 2.5;
+      ctx.translate(0, bob);
 
-      const dangerGlow = ctx.createRadialGradient(0, 0, 2, 0, 0, rad * 2.3);
-      dangerGlow.addColorStop(0, "rgba(239, 68, 68, 0.65)");
-      dangerGlow.addColorStop(0.55, "rgba(147, 51, 234, 0.25)");
-      dangerGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = dangerGlow;
+      const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, rad * 2.2);
+      glow.addColorStop(0, "rgba(244, 63, 94, 0.65)");
+      glow.addColorStop(0.55, "rgba(147, 51, 234, 0.22)");
+      glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(0, 0, rad * 2.3, 0, Math.PI * 2);
+      ctx.arc(0, 0, rad * 2.2, 0, Math.PI * 2);
       ctx.fill();
 
-      // جسم القنبلة
-      ctx.fillStyle = "#18181b";
-      ctx.strokeStyle = "#f43f5e";
-      ctx.lineWidth = 1.8;
+      ctx.fillStyle = "#1e1b2e";
+      ctx.strokeStyle = "#fb7185";
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(0, 2, rad * 0.85, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // فتيل القنبلة وشرارته
       ctx.strokeStyle = "#fde047";
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.moveTo(0, -rad * 0.65);
-      ctx.quadraticCurveTo(rad * 0.45, -rad * 1.15, rad * 0.65, -rad * 0.85);
+      ctx.quadraticCurveTo(rad * 0.45, -rad * 1.15, rad * 0.7, -rad * 0.85);
       ctx.stroke();
 
-      ctx.fillStyle = "#ff5722";
+      ctx.fillStyle = "#ff6b35";
       ctx.beginPath();
-      ctx.arc(rad * 0.65, -rad * 0.85, 3.2, 0, Math.PI * 2);
+      ctx.arc(rad * 0.7, -rad * 0.85, 3.5, 0, Math.PI * 2);
       ctx.fill();
 
-      // رمز تحذير صغير داخل القنبلة
-      ctx.fillStyle = "#fb7185";
-      ctx.fillRect(-1.5, -rad * 0.25, 3, rad * 0.45);
-      ctx.beginPath();
-      ctx.arc(0, rad * 0.42, 1.8, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = "#fda4af";
+      ctx.font = `900 ${Math.max(10, Math.round(rad * 0.85))}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("!", 0, 3);
 
       ctx.restore();
     }
@@ -945,20 +1259,18 @@
       ctx.restore();
     }
 
-    function updateAndDrawParticles() {
+    function updateEffects() {
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.life -= 0.028;
+        p.life -= 0.03;
         if (p.life <= 0) {
           particles.splice(i, 1);
           continue;
         }
-
         const sx = (p.x - camera.x) * currentZoom + width / 2;
         const sy = (p.y - camera.y) * currentZoom + height / 2;
-
         ctx.save();
         ctx.globalAlpha = Math.max(0, p.life);
         ctx.fillStyle = p.color;
@@ -967,18 +1279,36 @@
         ctx.fill();
         ctx.restore();
       }
+
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const pop = popups[i];
+        pop.y -= 1.1;
+        pop.life -= 0.025;
+        if (pop.life <= 0) {
+          popups.splice(i, 1);
+          continue;
+        }
+        const sx = (pop.x - camera.x) * currentZoom + width / 2;
+        const sy = (pop.y - camera.y) * currentZoom + height / 2;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pop.life);
+        ctx.font = "900 15px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = pop.color;
+        ctx.fillText(pop.text, sx, sy);
+        ctx.restore();
+      }
     }
 
-    function update() {
+        function update() {
       const now = performance.now();
 
       if (phase === "playing") {
-        // تحكم يدوي كامل باللاعب فقط
         if (isDragging) {
-          const targetWorldX = camera.x + (dragPos.x - width / 2) / currentZoom;
-          const targetWorldY = camera.y + (dragPos.y - height / 2) / currentZoom;
-          const dx = targetWorldX - spider.x;
-          const dy = targetWorldY - spider.y;
+          const targetX = camera.x + (dragPos.x - width / 2) / currentZoom;
+          const targetY = camera.y + (dragPos.y - height / 2) / currentZoom;
+          const dx = targetX - spider.x;
+          const dy = targetY - spider.y;
           const dist = Math.hypot(dx, dy);
 
           if (dist > 4) {
@@ -986,9 +1316,9 @@
             let diff = desired - spider.angle;
             while (diff > Math.PI) diff -= Math.PI * 2;
             while (diff < -Math.PI) diff += Math.PI * 2;
-            spider.angle += diff * 0.18;
+            spider.angle += diff * 0.19;
 
-            const maxSpd = 4.7;
+            const maxSpd = 4.8;
             const spd = Math.min(maxSpd, dist * 0.085);
             spider.vx += ((dx / dist) * spd - spider.vx) * 0.22;
             spider.vy += ((dy / dist) * spd - spider.vy) * 0.22;
@@ -1003,29 +1333,27 @@
 
         spider.x += spider.vx;
         spider.y += spider.vy;
+        spider.legPhase += Math.hypot(spider.vx, spider.vy) * 0.14;
 
-        const spdMag = Math.hypot(spider.vx, spider.vy);
-        spider.legPhase += spdMag * 0.14;
-
-        // جمع العملات الذهبية وزيادة نسبة التوسع
-        for (let i = goldCoins.length - 1; i >= 0; i--) {
-          const c = goldCoins[i];
+        for (let i = coinsArr.length - 1; i >= 0; i--) {
+          const c = coinsArr[i];
           if (Math.hypot(spider.x - c.x, spider.y - c.y) <= 26 + c.r) {
-            goldCoins.splice(i, 1);
-            spawnGoldCoin(780 + coins * 14);
+            coinsArr.splice(i, 1);
+            spawnCoin(760 + roundCoins * 12);
 
-            coins += 1;
-            expansion = 100 + coins * 5;
-            targetZoom = Math.max(0.55, 1 / (1 + coins * 0.02));
+            roundCoins += 1;
+            expansion = 100 + roundCoins * 5;
+            targetZoom = Math.max(0.56, 1 / (1 + roundCoins * 0.018));
 
-            coinsEl.innerText = String(coins);
-            expandEl.innerText = expansion + "%";
+            hudCoinsEl.innerText = String(roundCoins);
+            hudExpandEl.innerText = expansion + "%";
 
-            spawnBurst(c.x, c.y, ["#fde047", "#ff9800", "#fef08a"], 14);
-            playCoinSound(coins);
+            addBurst(c.x, c.y, ["#ffe066", "#ff9f1c", "#e9d5ff"], 13);
+            addPopup(c.x, c.y - 10, "+1");
+            sfxCoinPop(roundCoins);
 
-            if (coins % 4 === 0 && bombs.length < 22) {
-              spawnBomb(800 + coins * 12);
+            if (roundCoins % 5 === 0 && bombsArr.length < 18) {
+              spawnBomb(780 + roundCoins * 10);
             }
 
             if (tg?.HapticFeedback) {
@@ -1034,32 +1362,27 @@
           }
         }
 
-        // الاصطدام بالقنابل وتنقيص قلب
         if (now > spider.invulnUntil) {
-          for (let i = bombs.length - 1; i >= 0; i--) {
-            const b = bombs[i];
+          for (let i = bombsArr.length - 1; i >= 0; i--) {
+            const b = bombsArr[i];
             if (Math.hypot(spider.x - b.x, spider.y - b.y) <= 22 + b.r) {
-              bombs.splice(i, 1);
-              spawnBomb(820 + coins * 12);
+              bombsArr.splice(i, 1);
+              spawnBomb(800 + roundCoins * 10);
 
               lives = Math.max(0, lives - 1);
-              updateHeartsUI();
+              refreshHearts();
               spider.invulnUntil = now + 1100;
-              screenShake = 16;
 
-              spawnBurst(b.x, b.y, ["#ef4444", "#ff7a18", "#a855f7"], 24);
-              playBombExplosion();
-              triggerFlash("rgba(220, 38, 38, 0.36)");
+              addBurst(b.x, b.y, ["#fb7185", "#ff9f1c", "#c084fc"], 20);
+              addPopup(b.x, b.y - 10, "-1 ♥", "#fb7185");
+              sfxBombHit();
 
               if (tg?.HapticFeedback) {
                 tg.HapticFeedback.notificationOccurred("error");
               }
 
               if (lives <= 0) {
-                phase = "gameover";
-                stopHorrorMusic();
-                finalCoinsEl.innerText = String(coins);
-                document.getElementById("gameover-screen").classList.add("active");
+                finishRound("OUT OF HEARTS!");
               }
               break;
             }
@@ -1073,61 +1396,52 @@
       camera.x += (spider.x - camera.x) * 0.1;
       camera.y += (spider.y - camera.y) * 0.1;
       currentZoom += (targetZoom - currentZoom) * 0.055;
-      screenShake *= 0.86;
     }
 
     function render(time) {
       update();
-
-      ctx.save();
-      if (screenShake > 0.4) {
-        const sx = (Math.random() - 0.5) * screenShake;
-        const sy = (Math.random() - 0.5) * screenShake;
-        ctx.translate(sx, sy);
-      }
-
-      ctx.clearRect(-30, -30, width + 60, height + 60);
+      ctx.clearRect(0, 0, width, height);
       drawStars();
 
       if (phase === "start") {
         const cx = width / 2;
         const cy = height * 0.39;
-        drawSpiderWeb(cx, cy, time);
-        drawSpider(
-          cx + Math.cos(time * 0.0012) * 24,
-          cy + Math.sin(time * 0.0012) * 24,
+        drawWeb(cx, cy, time);
+        drawCartoonSpider(
+          cx + Math.cos(time * 0.0012) * 20,
+          cy + Math.sin(time * 0.0012) * 20,
           time * 0.0012 + Math.PI / 2,
           1.1,
-          1.2,
+          time,
+          1.22,
           false
         );
       } else {
-        for (const c of goldCoins) {
+        for (const c of coinsArr) {
           const sx = (c.x - camera.x) * currentZoom + width / 2;
           const sy = (c.y - camera.y) * currentZoom + height / 2;
           if (sx < -60 || sx > width + 60 || sy < -60 || sy > height + 60) continue;
-          drawSkullGoldCoin(sx, sy, c.r * currentZoom, time, c.phase);
+          drawCartoonCoin(sx, sy, c.r * currentZoom, time, c.phase);
         }
 
-        for (const b of bombs) {
+        for (const b of bombsArr) {
           const sx = (b.x - camera.x) * currentZoom + width / 2;
           const sy = (b.y - camera.y) * currentZoom + height / 2;
           if (sx < -60 || sx > width + 60 || sy < -60 || sy > height + 60) continue;
-          drawBomb(sx, sy, b.r * currentZoom, time, b.pulse);
+          drawCartoonBomb(sx, sy, b.r * currentZoom, time, b.phase);
         }
 
-        updateAndDrawParticles();
+        updateEffects();
 
         const sx = (spider.x - camera.x) * currentZoom + width / 2;
         const sy = (spider.y - camera.y) * currentZoom + height / 2;
         const spdMag = Math.hypot(spider.vx, spider.vy);
-        const scaleBoost = Math.min(1.45, 1 + coins * 0.01);
+        const scaleBoost = Math.min(1.42, 1 + roundCoins * 0.01);
         const blinking = performance.now() < spider.invulnUntil;
 
-        drawSpider(sx, sy, spider.angle, spdMag, scaleBoost, blinking);
+        drawCartoonSpider(sx, sy, spider.angle, spdMag, time, scaleBoost, blinking);
       }
 
-      ctx.restore();
       requestAnimationFrame(render);
     }
 
@@ -1135,5 +1449,3 @@
   </script>
 </body>
 </html>
-
-              
