@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Winwan - Cyber Miner & Tap Arena</title>
+  
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Adsgram SDK -->
+  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css?v=3.0" />
+</head>
+<body class="theme-dark">
+  <div id="app" class="app-container">
+    
+    <!-- Top Header / Profile Bar -->
+    <header class="app-header">
+      <div class="user-profile">
+        <div class="avatar-wrapper">
+          <img id="userAvatar" src="https://api.dicebear.com/7.x/bottts/svg?seed=Winwan" alt="Avatar" />
+          <span class="user-badge" id="userLevelBadge">Lv.1</span>
+        </div>
+        <div class="user-info">
+          <h2 id="userName">Cyber Miner</h2>
+          <span class="user-status" id="userRankTitle"><i class="fa-solid fa-shield-halved"></i> Bronze League</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btnInfo" class="icon-btn" title="Game Rules & Guide">
+          <i class="fa-solid fa-circle-question"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Navigation Views (Tabs) -->
+    <main class="main-content">
+      
+      <!-- TAB 1: TAP MINER ARENA (Core Game) -->
+      <section id="tabMine" class="tab-panel active">
+        
+        <!-- Payout Info Banner -->
+        <div class="info-banner" style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: var(--radius-md); padding: 10px; margin-bottom: 15px; font-size: 11px; color: #fff; line-height: 1.4; display: flex; align-items: center; gap: 10px;">
+          <div style="font-size: 18px;">📢</div>
+          <div style="text-align: left;">
+            <strong>500 Stars = $1.00 USD Payout</strong><br>
+            Tapping the Core mines exactly 1 Star. Cash out via <strong>UPI, Bank Transfer, or Crypto (TON)</strong> when you reach 500 Stars!
+          </div>
+        </div>
+
+        <!-- Score & Balance Display -->
+        <div class="score-display">
+          <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+            <div class="balance-sub">Game Balance (Rigs)</div>
+            <button id="btnOpenWithdraw" class="btn-primary" style="padding: 4px 10px; font-size: 11px; font-weight: 700; background: linear-gradient(135deg, #10b981, #059669); border-radius: var(--radius-sm); border: none; box-shadow: 0 0 10px rgba(16, 185, 129, 0.4); margin: 0;"><i class="fa-solid fa-money-bill-transfer"></i> CASH OUT</button>
+          </div>
+          <div class="balance-main" style="margin-bottom: 5px;">
+            <div class="coin-icon-wrapper">
+              <i class="fa-solid fa-star gold-glow"></i>
+            </div>
+            <span id="coinBalance" class="balance-amount">0</span>
+          </div>
+          <div style="border-top: 1px solid var(--glass-border); padding-top: 8px; margin-top: 5px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; width: 100%;">
+            <span style="font-size: 11px; color: var(--hint-color); font-weight: 700;"><i class="fa-solid fa-wallet text-emerald"></i> Withdrawal Balance:</span>
+            <span style="font-size: 13px; font-weight: 800; color: #10b981;" id="adCoinBalance">0 Stars</span>
+          </div>
+          <div class="league-progress-wrapper">
+            <div class="league-labels">
+              <span id="leagueCurrent">Bronze</span>
+              <span id="leagueNext">Silver (5,000)</span>
+            </div>
+            <div class="league-bar-bg">
+              <div id="leagueBarFill" class="league-bar-fill" style="width: 5%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive 3D Tap Core -->
+        <div class="tap-arena">
+          <div class="tap-core-wrapper" id="tapCore">
+            <div class="core-glow"></div>
+            <div class="core-rings">
+              <div class="ring ring-1"></div>
+              <div class="ring ring-2"></div>
+            </div>
+            <div class="core-button">
+              <div class="core-inner">
+                <i class="fa-solid fa-cube core-icon"></i>
+                <span class="core-label">TAP TO MINE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Energy Meter -->
+        <div class="miner-status-bar">
+          <div class="energy-info">
+            <span class="energy-title"><i class="fa-solid fa-bolt text-cyan"></i> <span id="energyText">1000/1000</span></span>
+            <span class="tap-power-text">+<span id="tapPowerDisplay">1</span> / tap</span>
+          </div>
+          <div class="energy-bar-bg">
+            <div id="energyBarFill" class="energy-bar-fill" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <!-- Boosters Section (Optional Adsgram Monetization) -->
+        <div class="boosters-header">
+          <span><i class="fa-solid fa-rocket text-amber"></i> Power Boosters</span>
+          <small>Optional perks</small>
+        </div>
+        <div class="boosters-grid">
+          <!-- Booster 1: Full Energy Refill (Rewarded Video Ad) -->
+          <div class="booster-card" id="btnBoosterEnergy">
+            <div class="booster-badge">FREE REFILL</div>
+            <div class="booster-icon-box cyan">
+              <i class="fa-solid fa-battery-charging"></i>
+            </div>
+            <div class="booster-details">
+              <h4>Instant Full Energy</h4>
+              <p>Watch short sponsor clip to refill</p>
+            </div>
+            <button class="booster-action-btn">
+              <i class="fa-solid fa-play"></i> Boost
+            </button>
+          </div>
+
+          <!-- Booster 2: 2x Turbo Multiplier (Rewarded Video Ad) -->
+          <div class="booster-card" id="btnBoosterTurbo">
+            <div class="booster-badge hot">2X SPEED</div>
+            <div class="booster-icon-box purple">
+              <i class="fa-solid fa-fire-flame-curved"></i>
+            </div>
+            <div class="booster-details">
+              <h4>Turbo 2x Mining</h4>
+              <p>Double tap power for 10 mins</p>
+            </div>
+            <button class="booster-action-btn purple">
+              <i class="fa-solid fa-play"></i> Boost
+          </div>
+        </div>
+
+      </section>
+
+      <!-- TAB 2: LUCKY SPIN WHEEL -->
+      <section id="tabSpin" class="tab-panel">
+        <div class="panel-header text-center">
+          <h3>🎰 Cyber Lucky Wheel</h3>
+          <p>Spin the wheel to win jackpots, coins & multipliers!</p>
+        </div>
+
+        <div class="wheel-stage">
+          <div class="wheel-pointer">▼</div>
+          <div class="wheel-container" id="wheelContainer">
+            <canvas id="wheelCanvas" width="300" height="300"></canvas>
+          </div>
+          <div class="wheel-center-hub">
+            <i class="fa-solid fa-gem"></i>
+          </div>
+        </div>
+
+        <div class="spin-controls">
+          <div class="spin-counter">
+            <span>Free Daily Spins: <strong id="spinsAvailable">3</strong></span>
+          </div>
+          <button id="btnSpinWheel" class="btn-primary btn-glow">
+            <i class="fa-solid fa-rotate-right"></i> SPIN THE WHEEL
+          </button>
+          <button id="btnExtraSpinAd" class="btn-secondary-glow">
+            <i class="fa-solid fa-film text-amber"></i> Get +2 Extra Spins (Watch Sponsor Clip)
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 3: UPGRADES & SKILLS -->
+      <section id="tabUpgrades" class="tab-panel">
+        <div class="panel-header">
+          <h3>⚡ Miner Power-Ups</h3>
+          <p>Invest your mined coins to permanently upgrade your mining rig</p>
+        </div>
+
+        <div class="upgrades-list" id="upgradesContainer">
+          <!-- Dynamically populated via app.js -->
+        </div>
+      </section>
+
+      <!-- TAB 4: TASKS & QUESTS -->
+      <section id="tabQuests" class="tab-panel">
+        <div class="panel-header">
+          <h3>📋 Daily Quests & Milestones</h3>
+          <p>Complete challenges to claim extra coin rewards</p>
+        </div>
+
+        <!-- Daily Check-in Calendar Widget -->
+        <div class="daily-checkin-wrapper" style="background: var(--glass-card); border: 1px solid var(--glass-border); border-radius: var(--radius-md); padding: 12px; margin-bottom: 20px; text-align: left;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <span style="font-weight: 700; font-family: var(--font-heading); font-size: 13px; color: var(--gold-primary);"><i class="fa-solid fa-calendar-check"></i> Daily Streak Check-in</span>
+            <small style="color: var(--accent-cyan); font-weight: 700; font-size: 11px;" id="dailyStreakLabel">Streak: 0 Days</small>
+          </div>
+          
+          <div class="checkin-grid" id="dailyCheckInGrid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px;">
+            <!-- Dynamically populated via app.js -->
+          </div>
+          
+          <button id="btnClaimDaily" class="btn-primary full-width" style="padding: 8px; font-size: 12px; margin: 0; font-weight: 700; background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 0 12px rgba(245, 158, 11, 0.3);" disabled>
+            Claim Today's Reward
+          </button>
+        </div>
+
+        <div class="quests-list" id="questsContainer">
+          <!-- Dynamically populated via app.js -->
+        </div>
+
+        <!-- Sponsor Tasks (Adsterra Direct Link Placement) -->
+        <div class="sponsor-tasks-wrapper">
+          <div class="boosters-header margin-t-20">
+            <span><i class="fa-solid fa-rectangle-ad text-cyan"></i> Sponsor Task</span>
+            <small>Earn extra coins</small>
+          </div>
+          <div class="sponsor-task-card text-center" id="btnSponsorTaskAdsterra" style="padding: 15px; cursor: pointer; background: var(--glass-card); border: 1px solid var(--glass-border); border-radius: var(--radius-md); margin-top: 10px;">
+            <div style="font-size: 28px; margin-bottom: 6px;">🎁</div>
+            <h4 style="font-family: var(--font-heading); color: var(--gold-primary); margin-bottom: 4px;">Visit Sponsor Link</h4>
+            <p style="font-size: 11px; color: var(--hint-color); margin-bottom: 12px;">Visit our sponsor network to unlock +2,500 instant coins!</p>
+            <button class="btn-primary" style="padding: 6px 14px; font-size: 12px; margin: 0 auto; display: block;">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> Visit Sponsor
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: FRIENDS & SQUAD -->
+      <section id="tabFriends" class="tab-panel">
+        <div class="panel-header">
+          <h3>👥 Invite Squad & Earn</h3>
+          <p>Earn +100 bonus Stars + 1-hour 2X Mining Boost from friends!</p>
+        </div>
+
+        <!-- Sub-navigation Toggles -->
+        <div class="sub-nav-toggles" style="display: flex; gap: 8px; margin-bottom: 15px; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px;">
+          <button id="btnToggleMySquad" class="btn-primary" style="flex: 1; padding: 6px; font-size: 12px; margin: 0; font-weight: 700; background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);">
+            👥 My Squad
+          </button>
+          <button id="btnToggleLeaderboard" class="btn-secondary-glow" style="flex: 1; padding: 6px; font-size: 12px; margin: 0; font-weight: 700; border: 1px solid var(--glass-border);">
+            🏆 Top Players
+          </button>
+        </div>
+
+        <!-- Section 1: My Squad -->
+        <div id="squadSection">
+          <div class="referral-card">
+            <div class="ref-hero-icon"><i class="fa-solid fa-user-group"></i></div>
+            <h4>Your Invite Link</h4>
+            <p class="ref-sub">Share with friends or channels on Telegram</p>
+            
+            <div class="ref-input-group">
+              <input type="text" id="refLinkInput" readonly value="https://t.me/Winwanbot/Winwan?startapp=ref_user" />
+              <button id="btnCopyRef" class="btn-icon-sub"><i class="fa-solid fa-copy"></i></button>
+            </div>
+
+            <button id="btnShareTelegram" class="btn-secondary" style="margin-top: 15px;">
+              <i class="fa-brands fa-telegram"></i> Share on Telegram
+            </button>
+          </div>
+
+          <div class="stats-box">
+            <div class="stats-box-item">
+              <span class="num" id="statFriendsCount">0</span>
+              <span class="lbl">Friends Invited</span>
+            </div>
+            <div class="stats-box-item">
+              <span class="num" id="statReferralBonus">0</span>
+              <span class="lbl">Stars Earned</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Global Leaderboard -->
+        <div id="leaderboardSection" class="hidden">
+          <div class="boosters-header" style="margin-top: 10px;">
+            <span>🏆 Global Standings (Top 50)</span>
+            <small>Updated live</small>
+          </div>
+          <div class="list-container margin-t-10" id="leaderboardContainer" style="max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; border-radius: var(--radius-md);">
+            <!-- Dynamically populated via app.js -->
+          </div>
+        </div>
+
+        <!-- Footer Links for compliance -->
+        <footer class="app-footer text-center" style="margin-top: 25px;">
+          WINWAN &copy; 2026. All rights reserved.<br>
+          <span class="footer-links"><a href="#" id="linkTerms">Terms of Use</a> &bull; <a href="#" id="linkPrivacy">Privacy Policy</a> &bull; <a href="https://beta.publishers.adsterra.com/referral/htZY92Z9jy" target="_blank" rel="nofollow">Sponsor Network</a></span>
+        </footer>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="tabMine">
+        <i class="fa-solid fa-cube"></i>
+        <span>Mine</span>
+      </button>
+      <button class="nav-item" data-tab="tabSpin">
+        <i class="fa-solid fa-dharmachakra"></i>
+        <span>Spin</span>
+      </button>
+      <button class="nav-item" data-tab="tabUpgrades">
+        <i class="fa-solid fa-bolt"></i>
+        <span>Upgrades</span>
+      </button>
+      <button class="nav-item" data-tab="tabQuests">
+        <i class="fa-solid fa-list-check"></i>
+        <span>Quests</span>
+      </button>
+      <button class="nav-item" data-tab="tabFriends">
+        <i class="fa-solid fa-users"></i>
+        <span>Squad</span>
+      </button>
+    </nav>
+
+    <!-- WELCOME TUTORIAL SLIDESHOW (Clause 0 Approval Booster) -->
+    <div id="welcomeModal" class="modal-overlay hidden">
+      <div class="modal-card welcome-slideshow">
+        <div class="welcome-slide active" data-slide="1">
+          <div class="slide-icon"><i class="fa-solid fa-cube text-cyan"></i></div>
+          <h3>Welcome to WINWAN!</h3>
+          <p class="margin-tb-10">Tap the glowing Cyber Core to mine virtual coins. Upgrades increase your tapping yield and maximum energy cell capacity.</p>
+          <button class="btn-primary btn-next-slide full-width margin-t-20">Continue</button>
+        </div>
+        <div class="welcome-slide hidden" data-slide="2">
+          <div class="slide-icon"><i class="fa-solid fa-dharmachakra text-amber"></i></div>
+          <h3>Daily Lucky Spin Wheel</h3>
+          <p class="margin-tb-10">Spin the lucky wheel daily to earn massive coin multipliers, extra energy recharges, or double your mining speed.</p>
+          <button class="btn-primary btn-next-slide full-width margin-t-20">Continue</button>
+        </div>
+        <div class="welcome-slide hidden" data-slide="3">
+          <div class="slide-icon"><i class="fa-solid fa-rocket text-emerald"></i></div>
+          <h3>Rig Power Boosters</h3>
+          <p class="margin-tb-10">Activate optional sponsor boosters to overclock your mining rig and claim instant bonus coins, free refills, and multipliers!</p>
+          <button id="btnStartGame" class="btn-primary full-width margin-t-20">Start Mining! 🎮</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WITHDRAWAL MODAL -->
+    <div id="withdrawModal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3><i class="fa-solid fa-money-bill-transfer text-emerald"></i> Request Cash Out</h3>
+          <button id="btnCloseWithdraw" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 15px; text-align: center;">
+            <div style="font-size: 11px; color: var(--hint-color); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Exchange Rate</div>
+            <div style="font-family: var(--font-heading); font-size: 18px; color: #10b981; font-weight: 800;">500 Stars = $1.00 USD</div>
+          </div>
+          
+          <div id="withdrawIneligibleBlock" class="text-center" style="padding: 15px 0;">
+            <div style="font-size: 32px; margin-bottom: 8px;">🔒</div>
+            <p style="font-size: 13px; color: var(--hint-color); line-height: 1.4; margin: 0 0 10px 0;">Minimum withdrawal: <strong>500 Stars ($1.00 USD)</strong>.<br>Payouts available via <strong>UPI, Bank Transfer, or Crypto (TON Wallet)</strong>.</p>
+            <div style="font-size: 12px; color: var(--accent-cyan); font-weight: 700; margin-top: 10px;" id="withdrawMissingCoinsText">Missing: 500 Stars</div>
+          </div>
+          
+          <div id="withdrawEligibleBlock" class="hidden">
+            <div class="margin-b-20" style="background: rgba(255,255,255,0.05); border-radius: var(--radius-sm); padding: 12px; border: 1px solid var(--glass-border); text-align: center;">
+              <div style="font-size: 12px; color: var(--hint-color); margin-bottom: 4px;">Available Cash Out Amount:</div>
+              <div style="font-size: 20px; font-weight: 800; color: var(--gold-primary); font-family: var(--font-heading);" id="withdrawEligibleAmountText">$1.00 USD</div>
+            </div>
+            
+            <div style="margin-bottom: 12px; text-align: left;">
+              <label style="font-size: 11px; color: var(--hint-color); font-weight: 700; display: block; margin-bottom: 4px;">Select Payment Method</label>
+              <select id="withdrawMethod" style="width: 100%; background: #0b1528; border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 8px; color: #fff; font-size: 13px; outline: none;">
+                <option value="UPI / Paytm">UPI / Paytm (India)</option>
+                <option value="Direct Bank Transfer">Bank Transfer (A/C No, IFSC, Name)</option>
+                <option value="TON Wallet">TON Wallet Address (Crypto)</option>
+                <option value="PayPal">PayPal Email (International)</option>
+              </select>
+            </div>
+            
+            <div style="margin-bottom: 16px; text-align: left;">
+              <label style="font-size: 11px; color: var(--hint-color); font-weight: 700; display: block; margin-bottom: 4px;">Payment Address / Details</label>
+              <input type="text" id="withdrawDetails" placeholder="UPI ID, Bank A/C & IFSC, TON Address, or PayPal" style="width: 100%; background: #0b1528; border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 8px; color: #fff; font-size: 13px; outline: none; box-sizing: border-box;">
+            </div>
+            
+            <button id="btnSubmitWithdraw" class="btn-primary full-width" style="background: linear-gradient(135deg, #10b981, #059669); border-color: #059669; box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);">
+              <i class="fa-solid fa-paper-plane"></i> Submit Payout Request
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME GUIDE & COMMUNITY MODAL -->
+    <div id="infoModal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3><i class="fa-solid fa-gamepad text-cyan"></i> About WINWAN Cyber Miner</h3>
+          <button id="btnCloseInfo" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="guide-section">
+            <h4>🎮 How to Play</h4>
+            <p>Tap the 3D Cyber Core on the main screen to mine coins. Use your energy strategically and upgrade your rig to increase your tapping power!</p>
+          </div>
+          <div class="guide-section">
+            <h4>🎰 Daily Lucky Wheel</h4>
+            <p>Spin the wheel once per day to win massive coin jackpots, 2x Turbo multipliers, and exclusive rewards.</p>
+          </div>
+          <div class="guide-section">
+            <h4>⚡ Boosters</h4>
+            <p>Running low on energy? Activate optional boosters to instantly recharge your energy cell or double your mining yield.</p>
+          </div>
+          <div class="guide-section">
+            <h4>👥 Squad Referral</h4>
+            <p>Invite friends to join your mining squad and earn 20% passive mining commissions.</p>
+          </div>
+          <div class="modal-footer-actions">
+            <button id="btnJoinCommunity" class="btn-primary full-width">
+              <i class="fa-brands fa-telegram"></i> Official Telegram Community
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AD CONFIRMATION MODAL (Clause 4 Compliance) -->
+    <div id="adConfirmModal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3><i class="fa-solid fa-circle-play text-amber"></i> Unlock Bonus</h3>
+          <button id="btnCloseAdConfirm" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body text-center">
+          <div class="ad-confirm-icon" id="adConfirmIcon">
+            <i class="fa-solid fa-battery-charging text-cyan"></i>
+          </div>
+          <h4 id="adConfirmTitle" class="margin-tb-10">Energy Refill</h4>
+          <p id="adConfirmDesc" class="margin-b-20">Would you like to watch a short sponsored video to refill your energy cell completely?</p>
+          
+          <div class="ad-confirm-actions">
+            <button id="btnPlayAdAction" class="btn-primary full-width">
+              <i class="fa-solid fa-play"></i> Watch Sponsored Ad
+            </button>
+            <button id="btnCancelAdAction" class="btn-secondary-glow full-width margin-t-10">
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REWARD CELEBRATION MODAL -->
+    <div id="rewardModal" class="reward-overlay hidden">
+      <div class="reward-popup">
+        <div class="reward-burst">🎉</div>
+        <h3 id="rewardPopupTitle">Bonus Claimed!</h3>
+        <p class="reward-desc" id="rewardPopupDesc">Reward unlocked!</p>
+        <div class="reward-sum">
+          <i class="fa-solid fa-coins gold-glow"></i>
+          <span id="rewardPopupCoins">+500</span>
+        </div>
+        <button id="btnCollectReward" class="btn-primary">Awesome!</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="app.js?v=3.0"></script>
+</body>
+</html>
