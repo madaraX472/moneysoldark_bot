@@ -2,574 +2,358 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Money App - USDT (TON)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>لعبة الوحش الهيكلي - جمع النقاط</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://telemonix.com/sdk/telemonix-ads.js"></script>
   <style>
-    :root {
-      --bg: #070510;
-      --card: rgba(20, 14, 38, 0.92);
-      --border: rgba(168, 85, 247, 0.28);
-      --orange: #ff7a18;
-      --yellow: #ffd000;
-      --purple: #a855f7;
-      --text: #f8fafc;
-      --muted: #a1a1aa;
-      --success: #22c55e;
-      --danger: #ef4444;
-    }
-
     * {
       box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
     }
-
-    body {
+    html, body {
       margin: 0;
-      min-height: 100vh;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #050508;
       font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-      background:
-        radial-gradient(circle at 12% 15%, rgba(255, 122, 24, 0.22), transparent 38%),
-        radial-gradient(circle at 88% 18%, rgba(168, 85, 247, 0.26), transparent 42%),
-        radial-gradient(circle at 50% 92%, rgba(255, 208, 0, 0.14), transparent 45%),
-        var(--bg);
-      color: var(--text);
-      padding: 18px 14px 36px;
+      color: #ffffff;
     }
-
-    .container {
-      max-width: 440px;
-      margin: 0 auto;
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
     }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 24px rgba(168, 85, 247, 0.12);
-    }
-
-    .top-bar {
+    .hud {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      left: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
+      pointer-events: none;
+      z-index: 10;
     }
-
-    .badge {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 6px 12px;
+    .pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+      padding: 8px 14px;
       border-radius: 999px;
-      background: rgba(168, 85, 247, 0.16);
-      border: 1px solid rgba(255, 208, 0, 0.45);
-      color: var(--yellow);
-      box-shadow: 0 0 14px rgba(255, 208, 0, 0.2);
+      font-size: 14px;
+      font-weight: 700;
     }
-
-    .user-pill {
-      font-size: 13px;
-      color: #e9d5ff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .balance-box {
-      text-align: center;
-      padding: 12px 8px 6px;
-    }
-
-    .balance-label {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .balance-value {
-      font-size: 40px;
-      font-weight: 800;
-      direction: ltr;
-      background: linear-gradient(90deg, var(--yellow), var(--orange), #e879f9);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 14px rgba(255, 122, 24, 0.35));
-    }
-
-    .sub-note {
+    .hint {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 7px 14px;
+      border-radius: 999px;
       font-size: 12px;
       color: #cbd5e1;
-      margin-top: 6px;
-    }
-
-    .section-title {
-      font-size: 15px;
-      font-weight: 700;
-      margin: 0 0 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      color: #f3e8ff;
-    }
-
-    .ads-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 11px;
-    }
-
-    .glow-btn {
-      width: 100%;
-      border: none;
-      border-radius: 14px;
-      padding: 14px 16px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.15s ease, filter 0.2s ease, opacity 0.2s ease;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .glow-btn:active {
-      transform: scale(0.98);
-    }
-
-    .glow-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-      box-shadow: none !important;
-    }
-
-    /* زر برتقالي متوهج */
-    .btn-orange {
-      background: linear-gradient(135deg, #ff9a1f, #ff5e00);
-      color: #160900;
-      box-shadow: 0 0 18px rgba(255, 122, 24, 0.55), 0 6px 18px rgba(255, 94, 0, 0.3);
-    }
-
-    /* زر أصفر متوهج */
-    .btn-yellow {
-      background: linear-gradient(135deg, #ffe64d, #ffb700);
-      color: #1f1500;
-      box-shadow: 0 0 18px rgba(255, 208, 0, 0.55), 0 6px 18px rgba(255, 183, 0, 0.28);
-    }
-
-    /* زر بنفسجي متوهج */
-    .btn-purple {
-      background: linear-gradient(135deg, #c084fc, #7e22ce);
-      color: #ffffff;
-      box-shadow: 0 0 18px rgba(168, 85, 247, 0.58), 0 6px 18px rgba(126, 34, 206, 0.35);
-    }
-
-    .tag-reward {
-      background: rgba(0, 0, 0, 0.22);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
-      direction: ltr;
-    }
-
-    .status-box {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(15, 10, 30, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 13px;
-      min-height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-    }
-
-    .stats-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .stat-box {
-      background: rgba(12, 8, 24, 0.8);
-      border: 1px solid rgba(168, 85, 247, 0.22);
-      border-radius: 14px;
-      padding: 12px;
-      text-align: center;
-    }
-
-    .stat-num {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--yellow);
-      direction: ltr;
-    }
-
-    .stat-lbl {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
-    .ref-link-box {
-      background: #0b0716;
-      border: 1px dashed rgba(255, 122, 24, 0.5);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 12px;
-      color: #fde68a;
-      word-break: break-all;
-      margin-bottom: 10px;
-      direction: ltr;
-      text-align: left;
-    }
-
-    .field {
-      width: 100%;
-      background: #0b0716;
-      border: 1px solid rgba(168, 85, 247, 0.35);
-      border-radius: 12px;
-      padding: 12px 13px;
-      color: var(--text);
-      font-size: 14px;
-      margin-bottom: 10px;
-      outline: none;
-    }
-
-    .field:focus {
-      border-color: var(--orange);
-      box-shadow: 0 0 12px rgba(255, 122, 24, 0.3);
-    }
-
-    .withdraw-history {
-      margin-top: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .history-item {
-      background: rgba(12, 8, 24, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .pending {
-      color: var(--yellow);
-      font-weight: 700;
+      pointer-events: none;
+      white-space: nowrap;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- بطاقة الرصيد -->
-    <div class="card">
-      <div class="top-bar">
-        <span class="badge">USDT • TON / GRAM</span>
-        <span class="user-pill" id="user-greeting">مرحباً بك</span>
-      </div>
-      <div class="balance-box">
-        <div class="balance-label">الرصيد المتاح</div>
-        <div class="balance-value" id="balance-display">$0.000</div>
-        <div class="sub-note">عائد الإعلان: <b>$0.003</b> • الحد الأدنى للسحب: <b>$0.100</b></div>
-      </div>
-    </div>
-
-    <!-- قسم مشاهدة الإعلانات -->
-    <div class="card">
-      <div class="section-title">
-        <span>مشاهدة الإعلانات</span>
-        <span style="font-size: 12px; color: var(--orange);">+$0.003 / إعلان</span>
-      </div>
-
-      <div class="ads-grid">
-        <button class="glow-btn btn-orange" id="btn-telemonix" onclick="watchTeleMonix()">
-          <span>إعلان TeleMonix</span>
-          <span class="tag-reward">+$0.003</span>
-        </button>
-
-        <button class="glow-btn btn-yellow" id="btn-adsgalaxy" onclick="watchAdsGalaxy()">
-          <span>إعلان Ads Galaxy</span>
-          <span class="tag-reward">+$0.003</span>
-        </button>
-      </div>
-
-      <div class="status-box" id="status-msg">اختر شبكة إعلانات للبدء</div>
-    </div>
-
-    <!-- قسم نظام الإحالات -->
-    <div class="card">
-      <div class="section-title">
-        <span>نظام الإحالات</span>
-        <span style="font-size: 12px; color: var(--yellow);">+$0.010 / إحالة</span>
-      </div>
-
-      <div class="stats-row">
-        <div class="stat-box">
-          <div class="stat-num" id="ref-count">0</div>
-          <div class="stat-lbl">عدد الإحالات</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-num" id="ref-earned">$0.000</div>
-          <div class="stat-lbl">أرباح الإحالات</div>
-        </div>
-      </div>
-
-      <div class="ref-link-box" id="ref-link-text">https://t.me/moneysoldark_bot/app?startapp=ref_guest</div>
-
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-        <button class="glow-btn btn-purple" onclick="copyRefLink()">
-          <span>نسخ الرابط</span>
-        </button>
-        <button class="glow-btn btn-orange" onclick="simulateReferral()">
-          <span>اختبار إحالة</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- قسم سحب الأموال USDT (TON / Gram) -->
-    <div class="card">
-      <div class="section-title">
-        <span>سحب الأموال (USDT - TON)</span>
-        <span style="font-size: 12px; color: #d8b4fe;">الحد الأدنى $0.100</span>
-      </div>
-
-      <input
-        type="text"
-        class="field"
-        id="wallet-input"
-        placeholder="عنوان محفظة TON / Gram (مثال: UQ... أو EQ...)"
-      />
-
-      <input
-        type="number"
-        class="field"
-        id="amount-input"
-        step="0.001"
-        min="0.1"
-        placeholder="المبلغ بالدولار USDT (الحد الأدنى 0.1)"
-      />
-
-      <button class="glow-btn btn-purple" id="btn-withdraw" onclick="requestWithdraw()">
-        <span>طلب سحب USDT</span>
-        <span class="tag-reward">MIN $0.100</span>
-      </button>
-
-      <div class="withdraw-history" id="withdraw-history"></div>
-    </div>
+  <div class="hud">
+    <div class="pill">النقاط: <span id="score">0</span></div>
+    <div class="pill" id="mode-label">الوضع: تلقائي + لمس</div>
   </div>
 
-  <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
+  <canvas id="game"></canvas>
 
-    // تهيئة SDK شركة TeleMonix
-    const telemonixAd = TelemonixAds.init({
-      appCode: "APP-F35F1AC9",
-      blockId: "1884008234",
+  <div class="hint">المس الشاشة أو حرّك إصبعك لتوجيه الوحش نحو النقاط البيضاء</div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const scoreEl = document.getElementById("score");
+
+    let width = 0;
+    let height = 0;
+    let score = 0;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    resize();
+    window.addEventListener("resize", resize);
+
+    // بناء العمود الفقري (22 عقدة مثل الفكرة في الصور)
+    const numNodes = 22;
+    const segmentLength = 13;
+    const spine = [];
+    const startX = width / 2 || 200;
+    const startY = height / 2 || 250;
+
+    for (let i = 0; i < numNodes; i++) {
+      spine.push({
+        x: startX - i * segmentLength,
+        y: startY,
+      });
+    }
+
+    // أقدام/أطراف متصلة بعقد مختارة
+    const legs = [
+      { anchorIdx: 4, side: -1, reach: 52, phase: 0 },
+      { anchorIdx: 4, side: 1, reach: 52, phase: Math.PI },
+      { anchorIdx: 13, side: -1, reach: 60, phase: Math.PI },
+      { anchorIdx: 13, side: 1, reach: 60, phase: 0 },
+    ];
+
+    // النقاط البيضاء المطلوب جمعها
+    const dots = [];
+    const totalDots = 6;
+
+    function spawnDot() {
+      const margin = 40;
+      dots.push({
+        x: margin + Math.random() * Math.max(60, width - margin * 2),
+        y: margin + Math.random() * Math.max(60, height - margin * 2),
+        r: 6 + Math.random() * 2.5,
+        pulse: Math.random() * Math.PI * 2,
+      });
+    }
+
+    for (let i = 0; i < totalDots; i++) {
+      spawnDot();
+    }
+
+    // تحكم باللمس أو الماوس، وإذا لم يلمس اللاعب يتجه تلقائياً لأقرب نقطة بيضاء
+    let pointerActive = false;
+    let pointerTarget = { x: startX, y: startY };
+    let lastTouchTime = 0;
+
+    function updatePointer(clientX, clientY) {
+      pointerTarget.x = clientX;
+      pointerTarget.y = clientY;
+      pointerActive = true;
+      lastTouchTime = performance.now();
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      updatePointer(e.clientX, e.clientY);
     });
 
-    const AD_REWARD = 0.003;
-    const REF_REWARD = 0.010;
-    const MIN_WITHDRAW = 0.100;
-    const BOT_APP_BASE = "https://t.me/moneysoldark_bot/app";
-
-    const user = tg.initDataUnsafe?.user;
-    const userId = user?.id ? String(user.id) : "guest";
-    const storageKey = "money_app_state_" + userId;
-
-    document.getElementById("user-greeting").innerText = user?.first_name
-      ? "مرحباً، " + user.first_name
-      : "مرحباً بك";
-
-    let state = {
-      balance: 0,
-      referrals: 0,
-      refEarned: 0,
-      wallet: "",
-      withdrawals: [],
-    };
-
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
-      if (saved && typeof saved === "object") {
-        state = { ...state, ...saved };
+    canvas.addEventListener("pointermove", (e) => {
+      if (e.buttons > 0 || e.pointerType === "touch") {
+        updatePointer(e.clientX, e.clientY);
       }
-    } catch (_) {}
+    });
 
-    const refLink = `${BOT_APP_BASE}?startapp=ref_${userId}`;
-    document.getElementById("ref-link-text").innerText = refLink;
-    if (state.wallet) {
-      document.getElementById("wallet-input").value = state.wallet;
-    }
+    canvas.addEventListener("pointerup", () => {
+      pointerActive = false;
+    });
 
-    const balanceEl = document.getElementById("balance-display");
-    const statusEl = document.getElementById("status-msg");
-    const refCountEl = document.getElementById("ref-count");
-    const refEarnedEl = document.getElementById("ref-earned");
-    const historyEl = document.getElementById("withdraw-history");
-
-    function saveState() {
-      state.balance = Number(Math.max(0, state.balance).toFixed(6));
-      state.refEarned = Number(Math.max(0, state.refEarned).toFixed(6));
-      localStorage.setItem(storageKey, JSON.stringify(state));
-      renderAll();
-    }
-
-    function setStatus(msg, color = "#f8fafc") {
-      statusEl.style.color = color;
-      statusEl.innerText = msg;
-    }
-
-    function hapticSuccess() {
-      if (tg.HapticFeedback) {
-        tg.HapticFeedback.notificationOccurred("success");
-      }
-    }
-
-    function setAdsButtonsDisabled(disabled) {
-      document.getElementById("btn-telemonix").disabled = disabled;
-      document.getElementById("btn-adsgalaxy").disabled = disabled;
-    }
-
-    function creditAdReward(sourceName) {
-      state.balance += AD_REWARD;
-      saveState();
-      hapticSuccess();
-      setStatus(`تمت إضافة +$0.003 من إعلان ${sourceName}`, "#4ade80");
-    }
-
-    // 1) زر مشاهدة إعلان TeleMonix
-    async function watchTeleMonix() {
-      setAdsButtonsDisabled(true);
-      setStatus("جاري تشغيل إعلان TeleMonix...", "#ff9a1f");
-
-      try {
-        const result = await telemonixAd.show();
-        if (result && result.completed) {
-          creditAdReward("TeleMonix");
-        } else if (result && result.noAds) {
-          setStatus("لا يوجد إعلان متاح حالياً في TeleMonix", "#fde047");
-        } else {
-          setStatus("لم يكتمل إعلان TeleMonix", "#f87171");
+    function getNearestDot(fromX, fromY) {
+      if (!dots.length) return { x: width / 2, y: height / 2 };
+      let nearest = dots[0];
+      let bestDist = Infinity;
+      for (const d of dots) {
+        const dist = Math.hypot(d.x - fromX, d.y - fromY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          nearest = d;
         }
-      } catch (err) {
-        setStatus("تعذر عرض إعلان TeleMonix حالياً", "#f87171");
-      } finally {
-        setAdsButtonsDisabled(false);
+      }
+      return nearest;
+    }
+
+    function updateSpine(targetX, targetY) {
+      const head = spine[0];
+      const dx = targetX - head.x;
+      const dy = targetY - head.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const speed = Math.min(5.2, Math.max(2.2, dist * 0.06));
+
+      head.x += (dx / dist) * speed;
+      head.y += (dy / dist) * speed;
+
+      for (let i = 1; i < spine.length; i++) {
+        const prev = spine[i - 1];
+        const curr = spine[i];
+        const angle = Math.atan2(curr.y - prev.y, curr.x - prev.x);
+        curr.x = prev.x + Math.cos(angle) * segmentLength;
+        curr.y = prev.y + Math.sin(angle) * segmentLength;
       }
     }
 
-    // 2) زر مشاهدة إعلان Ads Galaxy (اربط SDK/دالة Ads Galaxy هنا بعد التفعيل)
-    async function watchAdsGalaxy() {
-      setAdsButtonsDisabled(true);
-      setStatus("جاري تشغيل إعلان Ads Galaxy...", "#ffe64d");
-
-      try {
-        // استبدل هذا الجزء باستدعاء SDK الرسمي الخاص بـ Ads Galaxy عند تفعيل إعلاناتك
-        await new Promise((resolve) => setTimeout(resolve, 2000));
-        creditAdReward("Ads Galaxy (تجريبي)");
-      } catch (err) {
-        setStatus("تعذر عرض إعلان Ads Galaxy حالياً", "#f87171");
-      } finally {
-        setAdsButtonsDisabled(false);
+    function checkDotCollection() {
+      const head = spine[0];
+      for (let i = dots.length - 1; i >= 0; i--) {
+        const d = dots[i];
+        const dist = Math.hypot(head.x - d.x, head.y - d.y);
+        if (dist <= d.r + 18) {
+          dots.splice(i, 1);
+          spawnDot();
+          score += 1;
+          scoreEl.innerText = String(score);
+          if (tg?.HapticFeedback) {
+            tg.HapticFeedback.impactOccurred("light");
+          }
+        }
       }
     }
 
-    function copyRefLink() {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(refLink).catch(() => {});
-      }
-      hapticSuccess();
-      setStatus("تم نسخ رابط الإحالة الخاص بك", "#d8b4fe");
-    }
+    function drawSkeleton(time) {
+      ctx.save();
+      ctx.strokeStyle = "#f8fafc";
+      ctx.fillStyle = "#f8fafc";
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
 
-    // اختبار إضافة إحالة محلياً (لربط الإحالات الحقيقية ستحتاج خادماً يسجل startapp)
-    function simulateReferral() {
-      state.referrals += 1;
-      state.refEarned += REF_REWARD;
-      state.balance += REF_REWARD;
-      saveState();
-      hapticSuccess();
-      setStatus("تم تسجيل إحالة تجريبية وإضافة +$0.010", "#4ade80");
-    }
+      // رسم العمود الفقري والأضلاع
+      for (let i = 0; i < spine.length; i++) {
+        const p = spine[i];
+        const t = i / (spine.length - 1);
+        const bodyAngle =
+          i < spine.length - 1
+            ? Math.atan2(spine[i + 1].y - p.y, spine[i + 1].x - p.x)
+            : Math.atan2(p.y - spine[i - 1].y, p.x - spine[i - 1].x);
 
-    function requestWithdraw() {
-      const wallet = document.getElementById("wallet-input").value.trim();
-      const amount = parseFloat(document.getElementById("amount-input").value);
+        const perpAngle = bodyAngle + Math.PI / 2;
+        const ribSpan = Math.sin(t * Math.PI) * 16 + 3;
 
-      if (!wallet || wallet.length < 10) {
-        setStatus("أدخل عنوان محفظة USDT (TON / Gram) صحيحاً", "#f87171");
-        return;
-      }
+        // فقرة العمود الفقري
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(2, 5.5 * (1 - t * 0.65)), 0, Math.PI * 2);
+        ctx.fill();
 
-      if (Number.isNaN(amount) || amount < MIN_WITHDRAW) {
-        setStatus("الحد الأدنى للسحب هو $0.100 USDT", "#f87171");
-        return;
-      }
+        // ضلوع جانبية
+        if (i > 1 && i < spine.length - 3) {
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(p.x - Math.cos(perpAngle) * ribSpan, p.y - Math.sin(perpAngle) * ribSpan);
+          ctx.lineTo(p.x + Math.cos(perpAngle) * ribSpan, p.y + Math.sin(perpAngle) * ribSpan);
+          ctx.stroke();
+        }
 
-      if (amount > state.balance + 1e-9) {
-        setStatus("رصيدك الحالي غير كافٍ لإتمام هذا السحب", "#f87171");
-        return;
-      }
-
-      state.wallet = wallet;
-      state.balance -= amount;
-      state.withdrawals.unshift({
-        amount: amount.toFixed(3),
-        wallet: wallet.slice(0, 6) + "..." + wallet.slice(-5),
-        status: "قيد المراجعة",
-      });
-
-      document.getElementById("amount-input").value = "";
-      saveState();
-      hapticSuccess();
-      setStatus(`تم تسجيل طلب سحب بقيمة $${amount.toFixed(3)} USDT`, "#c084fc");
-    }
-
-    function renderHistory() {
-      if (!state.withdrawals.length) {
-        historyEl.innerHTML = "";
-        return;
+        // خط متصل بين الفقرات
+        if (i > 0) {
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(spine[i - 1].x, spine[i - 1].y);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+        }
       }
 
-      historyEl.innerHTML = state.withdrawals
-        .slice(0, 5)
-        .map(
-          (item) => `
-            <div class="history-item">
-              <div>
-                <b>$${item.amount} USDT</b> • <span>${item.wallet}</span>
-              </div>
-              <span class="pending">${item.status}</span>
-            </div>
-          `
-        )
-        .join("");
+      // رسم الأطراف المفصلية
+      for (const leg of legs) {
+        const anchor = spine[Math.min(leg.anchorIdx, spine.length - 1)];
+        const prev = spine[Math.max(0, leg.anchorIdx - 1)];
+        const heading = Math.atan2(anchor.y - prev.y, anchor.x - prev.x);
+        const sideDir = heading + (leg.side * Math.PI) / 2;
+        const swing = Math.sin(time * 0.008 + leg.phase) * 12;
+
+        const footX = anchor.x + Math.cos(sideDir) * leg.reach + Math.cos(heading) * swing;
+        const footY = anchor.y + Math.sin(sideDir) * leg.reach + Math.sin(heading) * swing;
+
+        const midX = (anchor.x + footX) / 2 + Math.cos(sideDir) * 10;
+        const midY = (anchor.y + footY) / 2 + Math.sin(sideDir) * 10 - 8;
+
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(anchor.x, anchor.y);
+        ctx.lineTo(midX, midY);
+        ctx.lineTo(footX, footY);
+        ctx.stroke();
+
+        // مخالب/أصابع صغيرة في نهاية الطرف
+        for (let k = -1; k <= 1; k++) {
+          const toeAngle = sideDir + k * 0.35;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(footX, footY);
+          ctx.lineTo(footX + Math.cos(toeAngle) * 7, footY + Math.sin(toeAngle) * 7);
+          ctx.stroke();
+        }
+      }
+
+      // رسم الرأس
+      const head = spine[0];
+      const neck = spine[1] || head;
+      const headAngle = Math.atan2(head.y - neck.y, head.x - neck.x);
+
+      ctx.save();
+      ctx.translate(head.x, head.y);
+      ctx.rotate(headAngle);
+
+      ctx.beginPath();
+      ctx.moveTo(14, 0);
+      ctx.lineTo(-6, -10);
+      ctx.lineTo(-10, 0);
+      ctx.lineTo(-6, 10);
+      ctx.closePath();
+      ctx.fill();
+
+      // عينان داكنتان داخل الرأس الأبيض
+      ctx.fillStyle = "#050508";
+      ctx.beginPath();
+      ctx.arc(2, -4, 2, 0, Math.PI * 2);
+      ctx.arc(2, 4, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+      ctx.restore();
     }
 
-    function renderAll() {
-      balanceEl.innerText = "$" + state.balance.toFixed(3);
-      refCountEl.innerText = String(state.referrals);
-      refEarnedEl.innerText = "$" + state.refEarned.toFixed(3);
-      renderHistory();
+    function drawDots(time) {
+      for (const d of dots) {
+        const glowRadius = d.r + 5 + Math.sin(time * 0.006 + d.pulse) * 2;
+        const grad = ctx.createRadialGradient(d.x, d.y, 1, d.x, d.y, glowRadius * 2);
+        grad.addColorStop(0, "rgba(255, 255, 255, 1)");
+        grad.addColorStop(0.45, "rgba(255, 255, 255, 0.45)");
+        grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, glowRadius * 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
-    renderAll();
+    function loop(time) {
+      ctx.clearRect(0, 0, width, height);
+
+      const useManual = pointerActive && performance.now() - lastTouchTime < 1500;
+      const target = useManual ? pointerTarget : getNearestDot(spine[0].x, spine[0].y);
+
+      updateSpine(target.x, target.y);
+      checkDotCollection();
+      drawDots(time);
+      drawSkeleton(time);
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
