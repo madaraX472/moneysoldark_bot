@@ -1,104 +1,124 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#02040b">
-<title>ABYSS — Alien World</title>
+<meta name="theme-color" content="#03030a">
+<title>SPIDER.EXE</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#02040b;touch-action:none;font-family:system-ui,Tahoma,Arial;color:#d9f6ff}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#hud{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
-.brand{font-size:11px;letter-spacing:3px;font-weight:900;color:#a7efff;text-shadow:0 0 15px #4ddcff}
-.coord{font-size:9px;letter-spacing:1px;color:#7d9eb5;margin-top:3px}
-#status{font-size:9px;color:#7894a8;letter-spacing:1px;text-align:left}
-#joystick{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 22px);left:22px;width:118px;height:118px;border-radius:50%;border:1px solid rgba(120,222,255,.26);background:radial-gradient(circle,rgba(15,39,62,.32),rgba(3,10,22,.18) 65%,transparent 70%);box-shadow:0 0 35px rgba(36,161,205,.1),inset 0 0 24px rgba(70,196,255,.07);touch-action:none}
-#stick{position:absolute;width:42px;height:42px;left:37px;top:37px;border-radius:50%;background:radial-gradient(circle at 35% 28%,rgba(183,245,255,.9),rgba(50,136,173,.48) 52%,rgba(8,30,53,.75));border:1px solid rgba(175,238,255,.48);box-shadow:0 0 20px rgba(76,210,255,.35);pointer-events:none}
-#hint{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 150px);left:24px;color:rgba(153,197,218,.45);font-size:9px;letter-spacing:1px;pointer-events:none}
-#fade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 28%,rgba(0,0,7,.48) 100%)}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#03030a;touch-action:none}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#pad{position:absolute;left:22px;bottom:calc(env(safe-area-inset-bottom) + 22px);width:118px;height:118px;border-radius:50%;border:1px solid rgba(130,100,255,.3);background:radial-gradient(circle,rgba(30,23,68,.22),rgba(7,8,22,.1) 64%,transparent 70%);box-shadow:0 0 30px rgba(120,75,255,.12),inset 0 0 24px rgba(110,90,255,.08);touch-action:none}
+#nub{position:absolute;left:36px;top:36px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(218,205,255,.7);background:radial-gradient(circle at 34% 28%,#fff,#b9a2ff 28%,#6d4be6 66%,#23164e);box-shadow:0 0 18px #9c70ff,0 0 38px #663cff88;pointer-events:none}
 </style>
 </head>
 <body>
-<canvas id="space"></canvas><div id="fade"></div>
-<div id="hud"><div><div class="brand">A B Y S S</div><div class="coord">UNKNOWN SECTOR · 07</div></div><div id="status">SIGNAL LOST<br>UNKNOWN LIFEFORM</div></div>
-<div id="hint">TOUCH TO MOVE</div>
-<div id="joystick"><div id="stick"></div></div>
+<canvas id="v"></canvas><div id="pad"><div id="nub"></div></div>
 <script>
 (()=>{
-'use strict';
-const canvas=document.getElementById('space'),ctx=canvas.getContext('2d');
-const joy=document.getElementById('joystick'),stick=document.getElementById('stick');
-let W=0,H=0,D=1,last=0,time=0,startedAudio=false,audio=null,monsterTimer=0;
-const world={w:6200,h:6200};
-const player={x:3100,y:3100,vx:0,vy:0,angle:0,step:0};
-const input={x:0,y:0};
-let stars=[],nebula=[],planets=[],rocks=[],spores=[],creatures=[];
+const c=document.getElementById('v'),g=c.getContext('2d'),pad=document.getElementById('pad'),nub=document.getElementById('nub');
+let W,H,D=1,last=0,t=0,ptr=null,audio=null,lastZap=0,lastThump=0;
+const spider={x:0,y:0,vx:0,vy:0,angle:-.4,turn:0,step:0,legs:[],trail:[],energy:0};
+const ctl={x:0,y:0};
+let stars=[],sparks=[],rings=[],webs=[];
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*D;canvas.height=H*D;ctx.setTransform(D,0,0,D,0,0);seed()}
-function seed(){
- stars=Array.from({length:1150},()=>({x:rand(0,world.w),y:rand(0,world.h),r:rand(.25,1.5),a:rand(.12,.8),phase:rand(0,7),depth:rand(.45,1)}));
- nebula=Array.from({length:55},()=>({x:rand(0,world.w),y:rand(0,world.h),r:rand(100,440),h:rand(178,285),a:rand(.018,.065)}));
- planets=Array.from({length:22},()=>({x:rand(100,world.w-100),y:rand(100,world.h-100),r:rand(45,180),h:rand(175,290),ring:Math.random()>.45,seed:rand(0,100)}));
- rocks=Array.from({length:160},()=>({x:rand(60,world.w-60),y:rand(60,world.h-60),r:rand(5,26),rot:rand(0,7),spin:rand(-.004,.004),seed:rand(0,10)}));
- spores=Array.from({length:280},()=>({x:rand(0,world.w),y:rand(0,world.h),r:rand(.6,2.2),phase:rand(0,7),drift:rand(.1,.6)}));
- creatures=Array.from({length:9},()=>({x:rand(200,world.w-200),y:rand(200,world.h-200),size:rand(18,35),phase:rand(0,7),speed:rand(.15,.4)}));
+function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;g.setTransform(D,0,0,D,0,0);if(!spider.x){spider.x=W/2;spider.y=H/2;for(let i=0;i<8;i++)spider.legs.push({x:0,y:0,fx:0,fy:0,px:0,py:0,phase:i/8,step:0})}stars=Array.from({length:180},()=>({x:rand(0,W),y:rand(0,H),r:rand(.3,1.4),a:rand(.12,.75),p:rand(0,7)}))}
+function sound(type='zap',power=1){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume();
+  const now=audio.currentTime,master=audio.createGain();master.gain.value=.16;master.connect(audio.destination);
+  if(type==='zap'){
+   const o=audio.createOscillator(),f=audio.createBiquadFilter(),v=audio.createGain();o.type='sawtooth';o.frequency.setValueAtTime(rand(420,950),now);o.frequency.exponentialRampToValueAtTime(rand(90,180),now+.12);f.type='lowpass';f.frequency.value=1900;v.gain.setValueAtTime(.0001,now);v.gain.exponentialRampToValueAtTime(.65*power,now+.012);v.gain.exponentialRampToValueAtTime(.0001,now+.16);o.connect(f);f.connect(v);v.connect(master);o.start(now);o.stop(now+.17);
+  }else if(type==='dash'){
+   const o=audio.createOscillator(),v=audio.createGain(),f=audio.createBiquadFilter();o.type='triangle';o.frequency.setValueAtTime(170,now);o.frequency.exponentialRampToValueAtTime(36,now+.28);f.type='lowpass';f.frequency.setValueAtTime(1100,now);f.frequency.exponentialRampToValueAtTime(120,now+.3);v.gain.setValueAtTime(.0001,now);v.gain.linearRampToValueAtTime(.7,now+.025);v.gain.exponentialRampToValueAtTime(.0001,now+.32);o.connect(f);f.connect(v);v.connect(master);o.start(now);o.stop(now+.34);
+  }else{
+   const o=audio.createOscillator(),v=audio.createGain();o.type='sine';o.frequency.setValueAtTime(115,now);o.frequency.exponentialRampToValueAtTime(42,now+.22);v.gain.setValueAtTime(.0001,now);v.gain.linearRampToValueAtTime(.5,now+.01);v.gain.exponentialRampToValueAtTime(.0001,now+.25);o.connect(v);v.connect(master);o.start(now);o.stop(now+.26);
+  }
+ }catch(e){}
 }
-function screen(x,y,depth=1){return{x:W/2+(x-player.x)*depth,y:H/2+(y-player.y)*depth}}
-function glow(x,y,r,color,blur=20){ctx.save();ctx.shadowBlur=blur;ctx.shadowColor=color;ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore()}
-function background(t){
- ctx.fillStyle='#02040b';ctx.fillRect(0,0,W,H);
- let bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#030918');bg.addColorStop(.48,'#07091b');bg.addColorStop(1,'#02040b');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
- // broad, layered gas clouds
- for(const n of nebula){let q=screen(n.x,n.y,.78);if(q.x<-n.r||q.x>W+n.r||q.y<-n.r||q.y>H+n.r)continue;let gr=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,n.r);gr.addColorStop(0,`hsla(${n.h},80%,55%,${n.a})`);gr.addColorStop(.42,`hsla(${n.h+18},75%,35%,${n.a*.42})`);gr.addColorStop(1,'transparent');ctx.fillStyle=gr;ctx.fillRect(q.x-n.r,q.y-n.r,n.r*2,n.r*2)}
- for(const s of stars){let q=screen(s.x,s.y,s.depth);if(q.x<-3||q.x>W+3||q.y<-3||q.y>H+3)continue;let tw=.55+.45*Math.sin(t*.0011+s.phase);ctx.globalAlpha=s.a*tw;ctx.fillStyle=s.r>1.15?'#d8f2ff':'#91c4e8';ctx.beginPath();ctx.arc(q.x,q.y,s.r,0,7);ctx.fill()}ctx.globalAlpha=1;
- for(const s of spores){let q=screen(s.x,s.y,.92);if(q.x<-4||q.x>W+4||q.y<-4||q.y>H+4)continue;let yy=q.y+Math.sin(t*.0008+s.phase)*5;ctx.fillStyle=`rgba(100,214,207,${.08+.1*Math.sin(t*.001+s.phase)**2})`;ctx.beginPath();ctx.arc(q.x,yy,s.r,0,7);ctx.fill()}
- for(const p of planets)drawPlanet(p,t);
+function glow(x,y,r,color,b=18){g.save();g.shadowBlur=b;g.shadowColor=color;g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();g.restore()}
+function background(dt){
+ g.fillStyle='#03030a';g.fillRect(0,0,W,H);
+ let grad=g.createRadialGradient(W*.52,H*.46,5,W*.52,H*.46,Math.max(W,H)*.75);grad.addColorStop(0,'#17102b');grad.addColorStop(.48,'#09091b');grad.addColorStop(1,'#020208');g.fillStyle=grad;g.fillRect(0,0,W,H);
+ for(const s of stars){s.y+=.025;if(s.y>H)s.y=0;g.globalAlpha=s.a*(.6+.4*Math.sin(t*.001+s.p));g.fillStyle='#b7c7ff';g.beginPath();g.arc(s.x,s.y,s.r,0,7);g.fill()}g.globalAlpha=1;
+ // subtle drifting nebula wisps
+ for(let i=0;i<5;i++){let x=W*(.15+i*.19)+Math.sin(t*.00018+i)*35,y=H*(.24+(i%3)*.22);let q=g.createRadialGradient(x,y,0,x,y,Math.min(W,H)*.28);q.addColorStop(0,'rgba(102,65,210,.055)');q.addColorStop(1,'transparent');g.fillStyle=q;g.fillRect(x-Math.min(W,H)*.28,y-Math.min(W,H)*.28,Math.min(W,H)*.56,Math.min(W,H)*.56)}
 }
-function drawPlanet(p,t){let q=screen(p.x,p.y);if(q.x<-p.r-40||q.x>W+p.r+40||q.y<-p.r-40||q.y>H+p.r+40)return;
- let g=ctx.createRadialGradient(q.x-p.r*.34,q.y-p.r*.4,p.r*.02,q.x,q.y,p.r);g.addColorStop(0,`hsla(${p.h},55%,72%,.95)`);g.addColorStop(.3,`hsla(${p.h},60%,42%,.98)`);g.addColorStop(.76,`hsla(${p.h+20},55%,19%,1)`);g.addColorStop(1,'#030713');
- ctx.save();ctx.shadowBlur=42;ctx.shadowColor=`hsla(${p.h},85%,55%,.25)`;ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,p.r,0,7);ctx.fill();ctx.restore();
- ctx.save();ctx.beginPath();ctx.arc(q.x,q.y,p.r,0,7);ctx.clip();
- for(let i=0;i<10;i++){let yy=q.y-p.r+i*p.r*.22+Math.sin(t*.0002+p.seed+i)*5;ctx.strokeStyle=`rgba(210,235,255,${.025+(i%3)*.012})`;ctx.lineWidth=rand(2,7);ctx.beginPath();ctx.moveTo(q.x-p.r,yy);ctx.bezierCurveTo(q.x-p.r*.3,yy-14,q.x+p.r*.4,yy+15,q.x+p.r,yy-5);ctx.stroke()}
- ctx.restore();
- if(p.ring){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(-.27);ctx.strokeStyle=`hsla(${p.h},65%,75%,.32)`;ctx.lineWidth=Math.max(2,p.r*.045);ctx.beginPath();ctx.ellipse(0,0,p.r*1.65,p.r*.32,0,0,7);ctx.stroke();ctx.strokeStyle=`hsla(${p.h},70%,85%,.12)`;ctx.lineWidth=p.r*.12;ctx.beginPath();ctx.ellipse(0,0,p.r*1.65,p.r*.32,0,0,7);ctx.stroke();ctx.restore()}
-}
-function drawAsteroids(){for(const r of rocks){let q=screen(r.x,r.y);if(q.x<-40||q.x>W+40||q.y<-40||q.y>H+40)continue;ctx.save();ctx.translate(q.x,q.y);ctx.rotate(r.rot);ctx.fillStyle='#111c2b';ctx.strokeStyle='rgba(117,153,178,.35)';ctx.lineWidth=1;ctx.beginPath();for(let i=0;i<9;i++){let a=i*Math.PI*2/9,rr=r.r*(.78+.22*Math.sin(i*5.3+r.seed));i?ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):ctx.moveTo(Math.cos(a)*rr,Math.sin(a)*rr)}ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='rgba(120,165,187,.12)';ctx.beginPath();ctx.arc(-r.r*.2,-r.r*.2,r.r*.22,0,7);ctx.fill();ctx.restore();r.rot+=r.spin}}
-function drawAlien(c,t){let q=screen(c.x+Math.sin(t*.0003+c.phase)*45,c.y+Math.cos(t*.00024+c.phase)*35);if(q.x<-70||q.x>W+70||q.y<-70||q.y>H+70)return;let s=c.size;ctx.save();ctx.translate(q.x,q.y);ctx.rotate(Math.sin(t*.0005+c.phase)*.3);
- // distant silhouette: drifting horror organism
- ctx.globalAlpha=.68;ctx.shadowBlur=18;ctx.shadowColor='#a4ffce';ctx.fillStyle='#071a1b';
- ctx.beginPath();ctx.ellipse(0,0,s*.65,s*.95,.2,0,7);ctx.fill();
- for(let i=0;i<6;i++){let a=i*Math.PI/3+Math.sin(t*.001+c.phase)*.15;ctx.beginPath();ctx.moveTo(Math.cos(a)*s*.35,Math.sin(a)*s*.35);ctx.quadraticCurveTo(Math.cos(a)*s*1.1+Math.sin(t*.002+i)*6,Math.sin(a)*s*1.1,Math.cos(a)*s*1.7,Math.sin(a)*s*1.7);ctx.strokeStyle='rgba(85,190,163,.42)';ctx.lineWidth=1.3;ctx.stroke()}
- glow(-s*.12,-s*.12,2.1,'#a7ffca',8);glow(s*.14,-s*.12,2.1,'#a7ffca',8);ctx.restore()}
-function drawSpider(t){let x=W/2,y=H/2,speed=Math.hypot(player.vx,player.vy);ctx.save();ctx.translate(x,y);ctx.rotate(player.angle);
- // body shadow and abdomen
- let aura=ctx.createRadialGradient(-4,0,2,-4,0,52);aura.addColorStop(0,'rgba(77,218,238,.19)');aura.addColorStop(1,'transparent');ctx.fillStyle=aura;ctx.beginPath();ctx.arc(-4,0,52,0,7);ctx.fill();
- // eight independently articulated legs, dark chitin with cyan edge highlights
- for(let i=0;i<8;i++){let side=i<4?-1:1,k=i%4,ph=t*.006+i*1.65+player.step*.45,rootX=-7+k*3,rootY=side*3,hipX=14+k*6+Math.sin(ph)*4,hipY=side*(15+k*3)+Math.cos(ph)*5,kneeX=27+k*11+Math.sin(ph+1)*5,kneeY=side*(24+k*8)+Math.cos(ph+1)*7,footX=42+k*13+Math.sin(ph+2)*6,footY=side*(34+k*10)+Math.sin(ph+1.8)*9;
-  ctx.lineCap='round';ctx.beginPath();ctx.moveTo(rootX,rootY);ctx.quadraticCurveTo(hipX-5,hipY*.6,hipX,hipY);ctx.lineTo(kneeX,kneeY);ctx.quadraticCurveTo(kneeX+5,kneeY+side*5,footX,footY);
-  ctx.strokeStyle='rgba(3,12,22,.95)';ctx.lineWidth=4.2;ctx.stroke();ctx.strokeStyle='rgba(92,196,211,.62)';ctx.lineWidth=1.15;ctx.shadowBlur=8;ctx.shadowColor='#4bd5e7';ctx.stroke();glow(hipX,hipY,1.7,'#7edce9',5);glow(footX,footY,1.3,'#a3f7f2',5);
+function addBurst(x,y,n=12,power=1){for(let i=0;i<n;i++){let a=rand(0,Math.PI*2),v=rand(1,6)*power;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(180,460),max:460,h:Math.random()<.5?266:190,size:rand(1,3)})}rings.push({x,y,r:3,life:360})}
+function update(dt){
+ const f=Math.min(2,dt/16.67),inputLen=Math.hypot(ctl.x,ctl.y),active=inputLen>.08;
+ let ix=ctl.x,iy=ctl.y;if(inputLen>1){ix/=inputLen;iy/=inputLen}
+ const targetSpeed=active?12.5:0;spider.vx+=(ix*targetSpeed-spider.vx)*(active?.28:.1)*f;spider.vy+=(iy*targetSpeed-spider.vy)*(active?.28:.1)*f;
+ spider.x+=spider.vx*f;spider.y+=spider.vy*f;
+ spider.x=clamp(spider.x,55,W-55);spider.y=clamp(spider.y,70,H-70);
+ let speed=Math.hypot(spider.vx,spider.vy);if(speed>.18){let a=Math.atan2(spider.vy,spider.vx);let delta=Math.atan2(Math.sin(a-spider.angle),Math.cos(a-spider.angle));spider.angle+=delta*.22*f}
+ spider.step+=speed*f*.12;
+ // Eight leg feet use alternating groups and planted targets, giving a scuttling gait.
+ for(let i=0;i<8;i++){
+  const leg=spider.legs[i],side=i<4?-1:1,k=i%4,base=spider.angle+(side*Math.PI/2)+(k-1.5)*.34;
+  const reach=38+k*6,phase=spider.step+i*Math.PI*.8;
+  let swing=Math.sin(phase),lift=Math.max(0,Math.cos(phase))*13;
+  let tx=spider.x+Math.cos(base)*reach+Math.cos(spider.angle)*swing*13;
+  let ty=spider.y+Math.sin(base)*reach+Math.sin(spider.angle)*swing*13;
+  if(!leg.ready){leg.fx=tx;leg.fy=ty;leg.ready=true}
+  let dx=tx-leg.fx,dy=ty-leg.fy;
+  if(Math.hypot(dx,dy)>22){leg.fx=tx;leg.fy=ty;addBurst(leg.fx,leg.fy,2,.35)}
+  leg.lift=lift;
+  const hipA=base*.55+spider.angle*.45;
+  leg.hx=spider.x+Math.cos(hipA)*15;leg.hy=spider.y+Math.sin(hipA)*11;
+  const midX=(leg.hx+leg.fx)/2+Math.cos(base+side*.4)*13,midY=(leg.hy+leg.fy)/2+Math.sin(base+side*.4)*13-lift;
+  leg.mx=midX;leg.my=midY;
  }
- // segmented armored body
- ctx.shadowBlur=22;ctx.shadowColor='#45b8cc';let abdomen=ctx.createRadialGradient(-17,-5,2,-11,0,19);abdomen.addColorStop(0,'#506d78');abdomen.addColorStop(.3,'#172c3b');abdomen.addColorStop(.8,'#07121f');abdomen.addColorStop(1,'#02070e');ctx.fillStyle=abdomen;ctx.beginPath();ctx.ellipse(-12,0,19,12,.08,0,7);ctx.fill();ctx.strokeStyle='rgba(113,221,229,.55)';ctx.lineWidth=1;ctx.stroke();
- let thorax=ctx.createRadialGradient(3,-4,1,4,0,12);thorax.addColorStop(0,'#a7faff');thorax.addColorStop(.2,'#347d8d');thorax.addColorStop(.7,'#102a3b');thorax.addColorStop(1,'#030a14');ctx.fillStyle=thorax;ctx.beginPath();ctx.ellipse(4,0,12,9,0,0,7);ctx.fill();ctx.strokeStyle='rgba(138,240,239,.65)';ctx.stroke();
- // head and multiple dim eyes
- ctx.fillStyle='#102637';ctx.beginPath();ctx.ellipse(13,0,7,6,0,0,7);ctx.fill();for(let i=0;i<3;i++){glow(15,-3+i*3,1.1,'#d0ffff',5)}
- // subtle organic markings
- ctx.strokeStyle='rgba(100,213,220,.25)';for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-22+i*5,-5);ctx.lineTo(-17+i*5,5);ctx.stroke()}
- ctx.restore()}
-function update(dt,t){let x=input.x,y=input.y,l=Math.hypot(x,y);if(l>1){x/=l;y/=l}let f=Math.min(1,dt/16.67),max=3.1;player.vx+=(x*max-player.vx)*.27*f;player.vy+=(y*max-player.vy)*.27*f;if(!l){player.vx*=Math.pow(.92,f);player.vy*=Math.pow(.92,f)}player.x=clamp(player.x+player.vx*f,25,world.w-25);player.y=clamp(player.y+player.vy*f,25,world.h-25);if(Math.hypot(player.vx,player.vy)>.12)player.angle=Math.atan2(player.vy,player.vx);player.step+=Math.hypot(player.vx,player.vy)*f}
-function loop(t){let dt=Math.min(40,t-last||16);last=t;time=t;update(dt,t);background(t);drawAsteroids();for(const c of creatures)drawAlien(c,t);drawSpider(t);requestAnimationFrame(loop)}
-// Procedural ambient soundtrack: original synthesized cosmic drone and distant creature calls.
-function startSound(){if(startedAudio)return;startedAudio=true;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC();const master=audio.createGain();master.gain.value=.22;master.connect(audio.destination);
- const drone=audio.createOscillator(),sub=audio.createOscillator(),filter=audio.createBiquadFilter(),g1=audio.createGain();drone.type='sawtooth';drone.frequency.value=48;sub.type='sine';sub.frequency.value=31;filter.type='lowpass';filter.frequency.value=180;g1.gain.value=.18;drone.connect(filter);sub.connect(filter);filter.connect(g1);g1.connect(master);drone.start();sub.start();
- // slow wavering airy tones
- const lfo=audio.createOscillator(),lg=audio.createGain();lfo.frequency.value=.07;lg.gain.value=22;lfo.connect(lg);lg.connect(filter.frequency);lfo.start();
- const noiseBuffer=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),data=noiseBuffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;const noise=audio.createBufferSource();noise.buffer=noiseBuffer;noise.loop=true;const nf=audio.createBiquadFilter();nf.type='lowpass';nf.frequency.value=420;const ng=audio.createGain();ng.gain.value=.035;noise.connect(nf);nf.connect(ng);ng.connect(master);noise.start();
- setInterval(()=>{if(!audio||audio.state!=='running')return;let now=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain(),f=audio.createBiquadFilter();osc.type='sawtooth';osc.frequency.setValueAtTime(rand(42,75),now);osc.frequency.exponentialRampToValueAtTime(rand(19,29),now+2.8);f.type='lowpass';f.frequency.setValueAtTime(260,now);f.frequency.exponentialRampToValueAtTime(75,now+2.8);gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.12,now+.25);gain.gain.exponentialRampToValueAtTime(.0001,now+3);osc.connect(f);f.connect(gain);gain.connect(master);osc.start(now);osc.stop(now+3.1)},rand(9000,16000));
- }catch(e){}}
-let pointer=null;
-function joyMove(e){let r=joy.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,m=40,d=Math.hypot(dx,dy),k=d>m?m/d:1;input.x=dx*k/m;input.y=dy*k/m;stick.style.transform=`translate(${dx*k}px,${dy*k}px)`;startSound()}
-joy.addEventListener('pointerdown',e=>{pointer=e.pointerId;joy.setPointerCapture(pointer);joyMove(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===pointer)joyMove(e)});function end(e){if(e.pointerId!==pointer)return;pointer=null;input.x=input.y=0;stick.style.transform='translate(0,0)'}joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
-document.addEventListener('pointerdown',startSound,{once:true});addEventListener('resize',resize);resize();requestAnimationFrame(loop);
+ if(speed>8){
+  spider.trail.push({x:spider.x-Math.cos(spider.angle)*17,y:spider.y-Math.sin(spider.angle)*17,life:260,alpha:.6});
+  if(spider.trail.length>24)spider.trail.shift();
+  if(t-lastZap>230){sound('zap',.35);lastZap=t}
+ }
+ for(let i=spider.trail.length-1;i>=0;i--){let p=spider.trail[i];p.life-=dt;if(p.life<=0)spider.trail.splice(i,1)}
+ for(let i=sparks.length-1;i>=0;i--){let p=sparks[i];p.x+=p.vx*f;p.y+=p.vy*f;p.vx*=.97;p.vy*=.97;p.life-=dt;if(p.life<=0)sparks.splice(i,1)}
+ for(let i=rings.length-1;i>=0;i--){rings[i].r+=dt*.09;rings[i].life-=dt;if(rings[i].life<=0)rings.splice(i,1)}
+}
+function drawTrail(){for(const p of spider.trail){g.globalAlpha=Math.max(0,p.life/260)*.25;glow(p.x,p.y,rand(3,7),'#a36bff',17)}g.globalAlpha=1}
+function drawEffects(){for(const p of sparks){g.globalAlpha=Math.max(0,p.life/p.max);glow(p.x,p.y,p.size,p.h>230?'#ae78ff':'#66f5ff',14)}g.globalAlpha=1;for(const r of rings){g.globalAlpha=Math.max(0,r.life/360)*.6;g.strokeStyle='#9b72ff';g.lineWidth=1.5;g.beginPath();g.arc(r.x,r.y,r.r,0,7);g.stroke()}g.globalAlpha=1}
+function drawLeg(l,i){
+ // dark jointed limb with bright neon edge and glowing joints
+ g.lineCap='round';g.lineJoin='round';
+ g.beginPath();g.moveTo(l.hx,l.hy);g.lineTo(l.mx,l.my);g.lineTo(l.fx,l.fy);
+ g.strokeStyle='rgba(4,3,16,.95)';g.lineWidth=7;g.stroke();
+ g.strokeStyle=i%2?'rgba(174,133,255,.92)':'rgba(104,235,255,.9)';g.lineWidth=2.2;g.shadowBlur=13;g.shadowColor=i%2?'#9c64ff':'#58eaff';g.stroke();
+ glow(l.hx,l.hy,3,'#d5c6ff',11);glow(l.mx,l.my,2.6,i%2?'#d7a5ff':'#a8ffff',10);glow(l.fx,l.fy,2,'#e4faff',9);
+ // tiny claw tips
+ g.beginPath();g.moveTo(l.fx,l.fy);g.lineTo(l.fx+Math.cos(spider.angle+i)*5,l.fy+Math.sin(spider.angle+i)*5);g.strokeStyle='#d9caff';g.lineWidth=1;g.stroke();
+}
+function drawSpider(){
+ drawTrail();
+ for(let i=0;i<8;i++)drawLeg(spider.legs[i],i);
+ g.save();g.translate(spider.x,spider.y);g.rotate(spider.angle);
+ // abdomen: glossy purple bioluminescent shell
+ let ab=g.createRadialGradient(-17,-10,2,-9,0,26);ab.addColorStop(0,'#fff0ff');ab.addColorStop(.18,'#d99cff');ab.addColorStop(.48,'#793de0');ab.addColorStop(.82,'#28134f');ab.addColorStop(1,'#090717');
+ g.shadowBlur=34;g.shadowColor='#a24cff';g.fillStyle=ab;g.beginPath();g.ellipse(-12,0,23,17,-.2,0,7);g.fill();g.strokeStyle='rgba(231,189,255,.8)';g.lineWidth=1.2;g.stroke();
+ // shell stripes and glowing spots
+ for(let i=0;i<4;i++){glow(-24+i*8,Math.sin(i)*4,2.2,'#f1caff',10);g.strokeStyle='rgba(236,185,255,.35)';g.beginPath();g.arc(-12,0,9+i*2,-1.2,1.2);g.stroke()}
+ // thorax and head
+ let thor=g.createRadialGradient(3,-6,1,4,0,15);thor.addColorStop(0,'#ffffff');thor.addColorStop(.24,'#aefaff');thor.addColorStop(.55,'#55c9e9');thor.addColorStop(1,'#142c66');
+ g.fillStyle=thor;g.beginPath();g.ellipse(6,0,14,11,0,0,7);g.fill();g.strokeStyle='#d9ffff';g.lineWidth=1;g.stroke();
+ // eight bright eyes
+ for(let i=0;i<8;i++){let a=(i/7-0.5)*2.3;let ex=12+Math.cos(a)*5,ey=Math.sin(a)*7;glow(ex,ey,1.8,i%2?'#ffb9ff':'#e8ffff',10)}
+ // mandibles
+ g.strokeStyle='#d8c9ff';g.lineWidth=1.7;g.beginPath();g.moveTo(15,3);g.quadraticCurveTo(23,8,19,13);g.moveTo(15,-3);g.quadraticCurveTo(23,-8,19,-13);g.stroke();
+ g.restore();
+ // energy aura
+ let aura=g.createRadialGradient(spider.x,spider.y,5,spider.x,spider.y,65);aura.addColorStop(0,'rgba(153,85,255,.13)');aura.addColorStop(.55,'rgba(69,198,255,.04)');aura.addColorStop(1,'transparent');g.fillStyle=aura;g.beginPath();g.arc(spider.x,spider.y,65,0,7);g.fill();
+}
+function loop(now){let dt=Math.min(35,now-last||16);last=now;t=now;update(dt);background(dt);drawEffects();drawSpider();requestAnimationFrame(loop)}
+function move(e){let r=pad.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,m=42,d=Math.hypot(dx,dy),k=d>m?m/d:1;ctl.x=dx*k/m;ctl.y=dy*k/m;nub.style.transform=`translate(${dx*k}px,${dy*k}px)`;if(Math.hypot(ctl.x,ctl.y)>.35&&t-lastThump>420){sound('thump');lastThump=t}}
+pad.addEventListener('pointerdown',e=>{ptr=e.pointerId;pad.setPointerCapture(ptr);sound('dash',.5);move(e)});
+pad.addEventListener('pointermove',e=>{if(e.pointerId===ptr)move(e)});
+function end(e){if(e.pointerId!==ptr)return;ptr=null;ctl.x=ctl.y=0;nub.style.transform='translate(0,0)';sound('zap',.2)}
+pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);
+addEventListener('resize',resize);resize();requestAnimationFrame(loop);
 })();
-</script></body></html>
+</script>
+</body></html>
